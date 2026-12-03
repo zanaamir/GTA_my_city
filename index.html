@@ -409,7 +409,7 @@ const DEF=[{who:'עידן',addr:'נחל חרוד 17'},{who:'מיקי',addr:'סי
 let addrs;try{addrs=JSON.parse(localStorage.getItem('ky2-addr'))}catch(e){}
 if(!Array.isArray(addrs)||!addrs.length)addrs=DEF.map(a=>({...a}));
 try{if((+localStorage.getItem('ky-addrv')||0)<2){for(const d of DEF)if(!addrs.some(a=>a.who===d.who))addrs.push({...d});localStorage.setItem('ky-addrv','2');localStorage.setItem('ky2-addr',JSON.stringify(addrs))}}catch(e){}
-const save=()=>{try{localStorage.setItem('ky2-addr',JSON.stringify(addrs))}catch(e){}};
+const saveL=()=>{try{localStorage.setItem('ky2-addr',JSON.stringify(addrs))}catch(e){}};const save=()=>{saveL();if(window.aPush)setTimeout(window.aPush,0)};
 const norm=s=>s.replace(/["'׳״]/g,'').replace(/^(רחוב|שדרות|שד)\s+/,'').replace(/יי/g,'י').replace(/וו/g,'ו').replace(/\s+/g,' ').trim();
 const noH=s=>s.replace(/^ה/,'');
 function geocode(text){const r=geoReal(text);if(r)return r;return geoRoad(text)}
@@ -502,7 +502,25 @@ function renderBoard(){const me=($('#pname').value||'').trim();const loc=board()
   if(GLB&&GLB.length)$('#lb').innerHTML='<div class="lbt">כל החבר׳ה · מתעדכן אוטומטית</div>'+boardRows(GLB,me);
   else $('#lb').innerHTML=loc.length?'<div class="lbt">'+(DBURL?'טוען את השיאים של כולם…':'השיאים במכשיר הזה')+'</div>'+boardRows(loc,me):'<div class="lbt" style="opacity:.8">עוד אין שיאים — תהיו הראשונים!</div>';
   if(DBURL&&!renderBoard.busy){renderBoard.busy=true;gFetch().then(g=>{renderBoard.busy=false;if(g){GLB=g;const was=$('#lb').dataset.g;$('#lb').dataset.g='1';if(!was)renderBoard()}})}}
-setInterval(()=>{if(state==='menu'&&DBURL){$('#lb').dataset.g='';renderBoard()}},30000);
+setInterval(()=>{if(state==='menu'&&DBURL){$('#lb').dataset.g='';renderBoard();aPull()}},30000);
+/* shared addresses (Firebase /addrs) */
+const aHash=a=>JSON.stringify([a.who,a.addr||'',a.x??null,a.z??null]);
+const isDef=a=>DEF.some(d=>d.who===a.who&&d.addr===a.addr);
+let aDirty=false;
+window.aPush=async()=>{if(!DBURL)return;for(const a of addrs){if(isDef(a)&&!a.id)continue;const h=aHash(a);if(a.sent===h)continue;if(!a.id)a.id=devId+'-'+Date.now().toString(36)+Math.floor(Math.random()*999);
+  const body={who:String(a.who).slice(0,30),addr:String(a.addr||'').slice(0,60),t:Date.now()};if(typeof a.x==='number'){body.x=+a.x.toFixed(1);body.z=+a.z.toFixed(1)}
+  try{const r=await fetch(DBURL+'/addrs/'+encodeURIComponent(a.id)+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.ok){a.sent=h;saveL()}}catch(e){}}};
+async function aDel(id){if(!DBURL||!id)return;try{await fetch(DBURL+'/addrs/'+encodeURIComponent(id)+'.json',{method:'DELETE'})}catch(e){}}
+async function aPull(){if(!DBURL)return;let o;try{const r=await fetch(DBURL+'/addrs.json',{cache:'no-store'});if(!r.ok)return;o=await r.json()||{}}catch(e){return}
+  let ch=false;const ids=new Set(Object.keys(o));
+  for(let i=addrs.length-1;i>=0;i--){const a=addrs[i];if(a.id&&a.sent&&!ids.has(a.id)){addrs.splice(i,1);ch=true}}
+  for(const [id,v] of Object.entries(o)){if(!v||typeof v.who!=='string')continue;const n={who:v.who,addr:v.addr||''};if(typeof v.x==='number'&&typeof v.z==='number'){n.x=v.x;n.z=v.z}
+    const l=addrs.find(a=>a.id===id);if(l){if(l.sent===aHash(l)&&aHash(n)!==l.sent){delete l.x;delete l.z;Object.assign(l,n);l.sent=aHash(l);ch=true}continue}
+    const dup=addrs.find(a=>!a.id&&a.who===n.who&&a.addr===n.addr);if(dup){Object.assign(dup,n,{id});dup.sent=aHash(dup);ch=true;continue}
+    if(!n.x&&!geocode(n.addr))continue;addrs.push({...n,id,sent:aHash(n)});ch=true}
+  if(ch){saveL();if(state==='play'||state==='between'||state==='place')aDirty=true;else buildAddr()}}
+if(DBURL){aPull().then(()=>window.aPush())}
+
 const show=(id,on)=>$(id).classList.toggle('on',on);
 function setPlay(on){document.body.classList.toggle('playing',on);if(!on)document.body.classList.remove('driving')}
 function exitCar(){const c=pl.car;if(!c)return;c.mode='park';c.v=0;c.vx=c.vz=0;c.brake=false;pl.car=null;const sx=Math.sin(c.h),sz=-Math.cos(c.h);const cand=[[-Math.cos(c.h),-Math.sin(c.h)],[Math.cos(c.h),Math.sin(c.h)],[-sx,-sz],[sx,sz]];let ok=null;for(const d of[3,4.5,6])for(const[dx,dz]of cand){if(ok)break;const x=c.x+dx*d,z=c.z+dz*d;if(!crossWall(c.x,c.z,x,z)){ok=[x,z]}}if(!ok)ok=[c.x-Math.cos(c.h)*3,c.z-Math.sin(c.h)*3];const fs=freeSpot(ok[0],ok[1]);pl.x=fs.x;pl.z=fs.z;engine(false,0)}
@@ -532,7 +550,7 @@ function gameOver(){state='over';tgt.visible=false;show('#between',false);if(pl.
   const rank=b.findIndex(r=>r.s===score&&r.n===n)+1;$('#oText').textContent=n+', צברת \u2066'+(score<0?'−':'')+'₪'+fmt(Math.abs(score))+'\u2069'+(rank===1&&score>0?' — שיא חדש!':rank?' · מקום '+rank+' בטבלה':'');show('#over',true);setPlay(false);
   if(DBURL&&fin>0){$('#oText').textContent+=' · שומר בטבלה המשותפת…';gSave(n,fin).then(ok=>gFetch()).then(g=>{if(g){GLB=g;const k=g.findIndex(r=>r.n===n&&r.s>=fin)+1;$('#oText').textContent=n+', צברת \u2066₪'+fmt(fin)+'\u2069'+(k===1?' — מקום ראשון בטבלה של החבר׳ה!':k?' · מקום '+k+' בטבלה של החבר׳ה':'')}else{$('#oText').textContent=$('#oText').textContent.replace(' · שומר בטבלה המשותפת…',' · לא הצלחתי להתחבר לטבלה המשותפת')}})}}
 function upd(){$('#score').textContent=(score<0?'−':'')+'₪'+fmt(Math.abs(score));$('#lives').textContent='♥'.repeat(Math.max(0,lives))+'♡'.repeat(3-Math.max(0,lives))}
-function toMenu(){if(pl.car)exitCar();state='menu';tgt.visible=false;setPlay(false);show('#over',false);show('#between',false);renderBoard();show('#menu',true)}
+function toMenu(){if(pl.car)exitCar();state='menu';if(aDirty){aDirty=false;buildAddr()}tgt.visible=false;setPlay(false);show('#over',false);show('#between',false);renderBoard();show('#menu',true)}
 function nearCar(){let b=null,bd=5.5;for(const c of cars){if(c.mode!=='ai'&&c.mode!=='park')continue;const d=Math.hypot(c.x-pl.x,c.z-pl.z)-c.T.L/2+2.3;if(d<bd){bd=d;b=c}}return b}
 function toggleCar(){if(state!=='play'&&state!=='between')return;audio();if(pl.car){exitCar();toast('יצאת מהרכב',900);return}const c=nearCar();if(!c){toast('אין רכב קרוב',900);return}
   const wasAI=c.mode==='ai';if(wasAI)beep(330,.25,.08,'sawtooth');c.mode='player';pl.car=c;c.v=c.v||0;c.vx=Math.sin(c.h)*c.v;c.vz=-Math.cos(c.h)*c.v;c.st=0;camYaw=c.h;toast(wasAI?'"היי! זה הרכב שלי!"':'נוהגים!',1300)}
@@ -549,14 +567,14 @@ R.domElement.addEventListener('pointerup',e=>{if(state!=='place'||!drag)return;c
 let placeZoom=900;
 addEventListener('wheel',e=>{if(state==='place')placeZoom=clamp(placeZoom*(e.deltaY>0?1.12:.89),150,2400);else if(state==='play'||state==='between')zoom=clamp(zoom*(e.deltaY>0?1.1:.9),45,500)},{passive:true});
 $('#bannerX').onclick=endPlace;$('#pzi').onclick=()=>placeZoom=clamp(placeZoom/1.4,150,2400);$('#pzo').onclick=()=>placeZoom=clamp(placeZoom*1.4,150,2400);
-$('#alist').onclick=e=>{const d=e.target.dataset;if(d.del!=null){if(addrs.length<=2){toast('צריך לפחות 2 כתובות');return}addrs.splice(+d.del,1);save();buildAddr()}else if(d.mv!=null){camX=addrs[+d.mv].px;camZ=addrs[+d.mv].pz;placeZoom=500;startPlace(+d.mv,null)}else if(d.here!=null){if(!played){toast('מיקום זמין אחרי שמתחילים לשחק',2200);return}if(tooClose(pl.x,pl.z,+d.here))return;Object.assign(addrs[+d.here],{x:pl.x,z:pl.z});save();buildAddr();toast('הבית הוזז למיקום שלך')}};
+$('#alist').onclick=e=>{const d=e.target.dataset;if(d.del!=null){if(addrs.length<=2){toast('צריך לפחות 2 כתובות');return}aDel(addrs[+d.del].id);addrs.splice(+d.del,1);save();buildAddr()}else if(d.mv!=null){camX=addrs[+d.mv].px;camZ=addrs[+d.mv].pz;placeZoom=500;startPlace(+d.mv,null)}else if(d.here!=null){if(!played){toast('מיקום זמין אחרי שמתחילים לשחק',2200);return}if(tooClose(pl.x,pl.z,+d.here))return;Object.assign(addrs[+d.here],{x:pl.x,z:pl.z});save();buildAddr();toast('הבית הוזז למיקום שלך')}};
 function newA(){const who=$('#nWho').value.trim(),addr=$('#nAddr').value.trim();if(!who||!addr){toast('מלאו שם וכתובת');return null}return $('#nType').value==='b'?{who,addr,biz:true,cat:'עסק'}:{who,addr}}
 const clr=()=>{$('#nWho').value='';$('#nAddr').value=''};
 $('#addGeo').onclick=()=>{const n=newA();if(!n)return;const g=geocode(n.addr);if(!g){toast('לא מצאתי את הרחוב — סמנו על המפה',2400);return}if(g.multi){toast('איזה רחוב? '+g.multi.join(' / '),3200);return}if(tooClose(g.x,g.z,-1))return;addrs.push(n);save();buildAddr();clr();toast(g.over?'המספר לא נמצא — בדקו את המיקום':g.approx?'נוסף (מיקום משוער לפי בתים סמוכים)':'נוסף במיקום המדויק: '+n.addr,2600)};
 $('#addMap').onclick=()=>{const n=newA();if(n){clr();camX=pl.x;camZ=pl.z;placeZoom=900;startPlace(null,n)}};
 $('#addHere').onclick=()=>{const n=newA();if(!played){toast('מיקום זמין אחרי שמתחילים לשחק',2200);return}if(n&&!tooClose(pl.x,pl.z,-1)){addrs.push({...n,x:pl.x,z:pl.z});save();buildAddr();clr();toast('נוסף!')}};
 $('#addrReset').onclick=()=>{addrs=DEF.map(a=>({...a}));save();buildAddr()};
-$('#manage').onclick=()=>show('#addrP',true);$('#addrClose').onclick=()=>show('#addrP',false);
+$('#manage').onclick=()=>{show('#addrP',true);aPull()};$('#addrClose').onclick=()=>show('#addrP',false);
 $('#go').onclick=()=>{const nm=$('#pname').value.trim();if(!nm){$('#pname').focus();$('#pname').style.borderColor='#ff3d8b';toast('כתבו את השם שלכם — כדי להיכנס לטבלת השיאים',2200);return}try{localStorage.setItem('ky-name',nm)}catch(e){}startGame()};
 $('#again').onclick=startGame;$('#toMenu').onclick=toMenu;$('#quit').onclick=()=>{const q=$('#quit');if(q.dataset.sure){delete q.dataset.sure;q.textContent='תפריט';if(score>0)gameOver();else toMenu();return}q.dataset.sure=1;q.textContent='לצאת?';setTimeout(()=>{delete q.dataset.sure;q.textContent='תפריט'},2500)};
 $('#zin').onclick=()=>zoom=Math.max(45,zoom/1.25);$('#zout').onclick=()=>zoom=Math.min(500,zoom*1.25);$('#north').onclick=()=>{if(!pl.car)camYaw=0};
