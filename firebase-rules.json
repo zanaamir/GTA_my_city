@@ -4,7 +4,9 @@
     ".write": false,
     "scores": {
       ".read": true,
-      ".indexOn": ["s"],
+      ".indexOn": [
+        "s"
+      ],
       "$id": {
         ".write": "newData.exists()",
         ".validate": "newData.hasChildren(['n','s','t']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 16 && newData.child('s').isNumber() && newData.child('s').val() > 0 && newData.child('s').val() <= 2000000 && newData.child('t').isNumber() && (!data.exists() || newData.child('s').val() >= data.child('s').val())"
@@ -15,6 +17,13 @@
       "$id": {
         ".write": true,
         ".validate": "newData.hasChildren(['who','t']) && newData.child('who').isString() && newData.child('who').val().length >= 1 && newData.child('who').val().length <= 30 && (!newData.hasChild('addr') || (newData.child('addr').isString() && newData.child('addr').val().length <= 60)) && newData.child('t').isNumber() && (!newData.hasChild('x') || newData.child('x').isNumber()) && (!newData.hasChild('z') || newData.child('z').isNumber())"
+      }
+    },
+    "live": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        ".validate": "!newData.exists() || (newData.hasChildren(['n','x','z','t']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 16 && newData.child('x').isNumber() && newData.child('z').isNumber() && newData.child('t').isNumber())"
       }
     }
   }
