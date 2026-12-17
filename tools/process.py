@@ -5,7 +5,12 @@ from pm import *
 Z = 14
 import os
 CITY = os.environ.get('CITY', 'ky')
-if CITY == 'hd':
+if CITY == 'gen':
+    LAT0, LON0 = float(os.environ['LAT']), float(os.environ['LON'])
+    HW, HH = float(os.environ['HW']), float(os.environ['HH'])
+    AX0, AX1, AZ0, AZ1 = -HW, HW, -HH, HH
+    CITYNAME = os.environ['NAME']; OUT = os.environ['OUT']
+elif CITY == 'hd':
     LAT0, LON0 = 32.4375, 34.9175
     AX0, AX1, AZ0, AZ1 = -2000, 2000, -1500, 1500
     CITYNAME = 'חדרה'; OUT = '/home/claude/hadera/data.json'
@@ -246,9 +251,10 @@ for b in bld:
 
 # ------- real address points (niryariv/israel_addresses, ITM->WGS84) ---------
 import csv, re
+_n2 = lambda t: re.sub(r'[\s\-–־\'"׳״()יו]', '', t)
 ADDR = []
 for row in csv.reader(open('/home/claude/data/addr/with_wgs.csv', encoding='utf8')):
-    if len(row) < 5 or not row[0].endswith(CITYNAME): continue
+    if len(row) < 5 or ',' not in row[0] or _n2(row[0].rsplit(',', 1)[1]) != _n2(CITYNAME): continue
     m = re.match(r'^(.*?)\s+(\d+)\s*([א-ת]?)\s*,', row[0])
     if not m: continue
     lon, lat = float(row[3]), float(row[4])
@@ -337,6 +343,21 @@ for ip in ind_polys:
                 h_add(x, z, math.hypot(w, d) / 2 * .9)
             z += 42
         x += 46
+
+# synthetic addresses where the address registry has none: street names of the nearest named road
+if len(ADDR) < 40:
+    named = [r for r in roads if r['n']]
+    pts = [(h[0], h[1]) for h in houses] + [((bbox(b['p'])[0] + bbox(b['p'])[1]) / 2, (bbox(b['p'])[2] + bbox(b['p'])[3]) / 2) for b in bld if len(b['p']) >= 3]
+    random.shuffle(pts); pts = [p for p in pts if in_area(p[0], p[1], -30)][:400]
+    for x, z in pts:
+        best = None
+        for r in named:
+            P = r['p']
+            for i in range(len(P) - 1):
+                d = segdist(x, z, P[i], P[i + 1])
+                if d < 60 and (best is None or d < best[0]): best = (d, r['n'])
+        ADDR.append([best[1] if best else 'בית ב' + CITYNAME if not CITYNAME.startswith('בית') else CITYNAME, '', round(x, 1), round(z, 1)])
+    print('synthetic addresses', len(ADDR))
 
 # ------- trees ----------
 trees = []

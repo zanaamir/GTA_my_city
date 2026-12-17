@@ -8,7 +8,7 @@
         "s"
       ],
       "$id": {
-        ".write": "newData.exists()",
+        ".write": "auth != null && $id.beginsWith(auth.uid) && newData.exists()",
         ".validate": "newData.hasChildren(['n','s','t']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 16 && newData.child('s').isNumber() && newData.child('s').val() > 0 && newData.child('s').val() <= 2000000 && newData.child('t').isNumber() && (!data.exists() || newData.child('s').val() >= data.child('s').val())"
       }
     },
@@ -24,6 +24,13 @@
       "$id": {
         ".write": true,
         ".validate": "!newData.exists() || (newData.hasChildren(['n','x','z','t']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 16 && newData.child('x').isNumber() && newData.child('z').isNumber() && newData.child('t').isNumber())"
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n','total','games']) && newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('total').isNumber() && newData.child('games').isNumber()"
       }
     }
   }

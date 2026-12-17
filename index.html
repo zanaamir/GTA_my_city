@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>כפר יונה ראן</title>
+<title>ישראל ראן</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,500;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: קליל, תחרותי, חבר'ה מהשכונה — בהשראת משחקי עולם-פתוח
@@ -83,6 +83,15 @@ input,select{font:600 16px Rubik,system-ui,sans-serif;width:100%;min-height:46px
 .mwrap{display:flex;flex-direction:row;gap:14px;align-items:stretch;justify-content:center;width:100%;max-width:840px;max-height:94vh}
 .mwrap>.card{max-height:94vh;min-width:0}.lbc{flex:0 0 270px;overflow:auto;padding:16px 18px;border-color:rgba(255,194,61,.55)}
 .citylnk{display:inline-block;margin:2px 0 8px;padding:6px 12px;border-radius:10px;background:rgba(62,224,196,.16);color:#7fffe6;font:800 15px Rubik,system-ui,sans-serif;text-decoration:none}.citylnk:hover{background:rgba(62,224,196,.3)}
+.mcard{display:flex;flex-direction:column;gap:12px;justify-content:center;padding:30px 30px 22px}
+.mcard .logo{font-size:64px;margin:0}.mcard .sub{margin:-4px 0 8px;font-size:18px}
+.mcard input{font:800 21px Rubik,system-ui,sans-serif;padding:15px 16px;border-radius:14px}
+.cityin{position:relative}#csug{position:absolute;inset:100% 0 auto 0;margin-top:4px;z-index:5;background:#1d1026;border:1px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;box-shadow:0 18px 40px #000a;max-height:300px;overflow-y:auto}
+#csug div{padding:11px 16px;font:700 18px Rubik,system-ui,sans-serif;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}#csug div:hover,#csug div.on{background:rgba(255,194,61,.18);color:#ffc23d}
+.mbtns{display:flex;flex-direction:column;gap:10px;margin-top:6px}.mbtns .btn{width:100%;font-size:22px;padding:16px}
+.btn.sso{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;box-shadow:0 5px 0 #b9b2bd;font-size:19px!important;padding:13px!important}.btn.sso.apple{background:#111;color:#fff;box-shadow:0 5px 0 #000}
+#meBox{font:700 16px Rubik,system-ui,sans-serif;color:#ffe3a3;background:rgba(255,194,61,.12);border-radius:12px;padding:10px 14px}#meBox a{color:#ff9ec4;cursor:pointer;margin-inline-start:8px}
+.mcard .note{font-size:13px;opacity:.7;text-align:center;margin-top:4px}
 .lbh{font:italic 900 26px/1.1 Rubik,system-ui,sans-serif;color:#ffc23d;margin:0 0 4px}
 .lb div.lbt{border:0;color:#ffc23d;font:700 13px Rubik,system-ui,sans-serif;opacity:.85}
 @media(max-width:780px) and (pointer:coarse),(max-width:560px){.mwrap{flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:auto;-webkit-overflow-scrolling:touch}.mwrap>.card{max-height:none;overflow:visible;max-width:none;flex:none}.lbc{padding:12px 16px}.lbc .lb div{padding:3px 0}}.lb div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #3f2e25}
@@ -107,7 +116,7 @@ input,select{font:600 16px Rubik,system-ui,sans-serif;width:100%;min-height:46px
 </style>
 </head>
 <body>
-<div id="load"><h1>כפר יונה ראן</h1><div class="bar"><div id="lbar"></div></div><div id="lmsg">טוען את המפה של כפר יונה…</div></div>
+<div id="load"><h1>ישראל ראן</h1><div class="bar"><div id="lbar"></div></div><div id="lmsg">טוען את המפה…</div></div>
 <div id="stage"></div>
 <div class="hud play" id="hud">
   <div class="pan" id="tcard">
@@ -131,35 +140,20 @@ input,select{font:600 16px Rubik,system-ui,sans-serif;width:100%;min-height:46px
 <div id="toast"></div><div id="sub"></div><div id="bbpop"><img alt=""><div><small>שלט חוצות בדרך</small><b></b></div></div>
 <div id="banner"><span id="bannerT">הקישו על המפה במקום הבית</span><button class="btn s g" id="pzo" aria-label="הרחקה">−</button><button class="btn s g" id="pzi" aria-label="קירוב">+</button><button class="btn s g" id="bannerX">ביטול</button></div>
 
-<div class="ov" id="menu"><div class="mwrap"><div class="card lbc"><div class="lbh">🏆 טבלת השיאים</div><div id="online" hidden></div><div class="lb" id="lb"></div></div><div class="card">
-  <h1>כפר יונה ראן</h1>
-  <div class="sub">המרוץ של חבורת הפריקים של פכלר</div>
-  <a class="citylnk" href="hadera/">🏙️ עוברים לשחק בחדרה ←</a>
-  <div class="bdcard"><img src="img/idan.jpg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='idan.jpg'}"><div><b>היום יום ההולדת של עידן!</b><span>מתחילים מהבית שלו — המשימה הראשונה: להביא לו עוגה מהמאפייה. חפשו את שלטי החוצות ברחבי הכפר.</span></div></div>
-  <label for="pname">מי משחק?</label>
-  <input id="pname" maxlength="16" placeholder="השם שלך">
-  <label for="pstart">יוצאים מ…</label>
-  <select id="pstart"></select>
-  <label for="pspeed">מהירות המשחק (הטיימר רץ בהתאם)</label>
-  <select id="pspeed"><option value="1">רגוע ×1</option><option value="1.5" selected>רגיל ×1.5</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16 טורבו</option></select>
-  <label for="ptod">שעה ביום</label>
-  <select id="ptod"><option value="auto">יום ולילה מתחלפים (בעיקר יום)</option><option value="morning">בוקר</option><option value="noon">צהריים</option><option value="sunset">שקיעה</option><option value="night">לילה</option></select>
-  <label for="pgfx">גרפיקה</label>
-  <select id="pgfx"><option value="hi">מלאה — צללים ופרטים</option><option value="lo">חסכונית — לטלפונים חלשים</option></select>
-  <label for="passist">עזרה בנהיגה</label>
-  <select id="passist"><option value="1">מופעלת — הרכב מתיישר לפי הכביש</option><option value="0">כבויה — נהיגה חופשית</option></select>
-  <label for="pmode">יעדים</label>
-  <select id="pmode"><option value="all">בתים של החבר׳ה ועסקים בכפר</option><option value="houses">רק הבתים של החבר׳ה</option><option value="biz">רק עסקים</option></select>
-  <div class="row"><button class="btn" id="go">יאללה, רצים!</button><button class="btn g" id="manage">כתובות</button></div>
-  <ul class="how">
-    <li>בזמן נהיגה הכפתורים והמידע נעשים שקופים ונדחקים לצדדים — כדי לראות את הכביש. רצים ב-<b>50 קמ״ש</b>. כל רכב ברחוב — חונה או נוסע — אפשר <b>לקחת</b> (F או הכפתור) ולנסוע עד 95 קמ״ש.</li>
-    <li>לא מכירים את היעד? כפתור <b>החלף יעד</b> (או N) מחליף אותו — ועולה ₪50.</li>
-    <li>לכל יעד המערכת נותנת זמן מאתגר אבל סביר. מגיעים לפני שנגמר — <b>נקודות</b> ובונוס לכל שנייה שנשארה. רצף מכפיל.</li>
-    <li>נדרסת? מינוס 3 שניות. 3 פספוסים — נגמר המשחק. אחרי כל הגעה: 5 שניות עד היעד הבא.</li>
-  </ul>
-  <div class="note">המפה בנויה מנתוני OpenStreetMap האמיתיים של כפר יונה: רחובות, בניינים, פארקים ושטחים. מיקום מספרי הבתים מוערך לפי אורך הרחוב — אם בית לא במקום, מזיזים אותו ב"כתובות". © OpenStreetMap contributors.</div>
+<div class="ov" id="menu"><div class="mwrap"><div class="card lbc"><div class="lbh" id="lbh">🏆 השיאים</div><div id="online" hidden></div><div class="lb" id="lb"></div></div><div class="card mcard">
+  <h1 class="logo">ישראל ראן</h1>
+  <div class="sub">משימות על המפה האמיתית — בכל עיר, יישוב, קיבוץ ומושב</div>
+  <div class="cityin"><input id="pcity" autocomplete="off" placeholder="באיזה יישוב משחקים?" aria-label="יישוב"><div id="csug" hidden></div></div>
+  <input id="pname" maxlength="16" placeholder="השם שלך" aria-label="שם">
+  <div id="meBox" hidden></div>
+  <div class="mbtns">
+    <button class="btn" id="go">🎮 שחק כאורח</button>
+    <button class="btn sso" id="gLogin"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>
+    <button class="btn sso apple" id="aLogin"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.2-.1 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.3zM13.9 5c.7-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.2-.6 2.9-1.4z"/></svg>כניסה עם Apple</button>
+  </div>
+  <div class="note">אורחים משחקים בלי שמירת ניקוד · מחוברים — הניקוד נשמר על שמכם. המפות מ-OpenStreetMap ©.</div>
+  <div hidden><select id="pstart"></select><select id="pspeed"><option value="1">×1</option><option value="1.5" selected>×1.5</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option><option value="16">×16</option></select><select id="ptod"><option value="auto">auto</option><option value="morning">בוקר</option><option value="noon">צהריים</option><option value="sunset">שקיעה</option><option value="night">לילה</option></select><select id="pgfx"><option value="hi">hi</option><option value="lo">lo</option></select><select id="passist"><option value="1">1</option><option value="0">0</option></select><select id="pmode"><option value="all">all</option><option value="houses">houses</option><option value="biz">biz</option></select><button id="manage"></button></div>
 </div></div></div>
-
 <div class="ov" id="addrP"><div class="card">
   <h2>הכתובות במשחק</h2>
   <div class="al" id="alist"></div>
@@ -185,7 +179,10 @@ input,select{font:600 16px Rubik,system-ui,sans-serif;width:100%;min-height:46px
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const CITYC=window.CITYC||'',NOBDAY=!!window.NOBDAY,RANDOMM=!!window.RANDOMM,LSP=CITYC?CITYC+':':'';
+const QS=new URLSearchParams(location.search);let CITYID=+(QS.get('c')||0);try{if(!CITYID)CITYID=+(localStorage.getItem('ky-city')||0)}catch(e){}if(!CITYID)CITYID=599;
+const CITYN0=(QS.get('n')||'');const ISKY=CITYID===599,ISHD=CITYID===407;
+const CITYC=ISKY?'':ISHD?'hd':'c'+CITYID,NOBDAY=true,RANDOMM=true,LSP=CITYC?CITYC+':':'';
+const DATAF=ISKY?'data.json':ISHD?'hadera/data.json':'c/'+CITYID+'.json';let CITYNAME=ISKY?'כפר יונה':ISHD?'חדרה':CITYN0||'';
 const $=s=>document.querySelector(s);
 const KMH=1/3.6,FOOT=50*KMH,CMAX=95*KMH,ARRIVE=18,PI=Math.PI;
 let seed=4242;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -415,7 +412,7 @@ const tgt=new THREE.Group();const ring=new THREE.Mesh(new THREE.RingGeometry(12,
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,220,16,1,true),new THREE.MeshBasicMaterial({color:'#ff7a3d',transparent:true,opacity:.35,depthWrite:false}));beam.position.y=110;tgt.add(ring,beam);tgt.visible=false;S.add(tgt);
 
 /* ---------- addresses ---------- */
-const DEF=[{who:'עידן',addr:'נחל חרוד 17'},{who:'מיקי',addr:'סיגלון 33'},{who:'אמיר',addr:'נחל בשור 22'},{who:'חן',addr:'הרימון 12'},{who:'עוז ואירנה',addr:'מוריס פישר 6'},{who:'בדוסה',addr:'סמטת החצב 5'},{who:'אביב ש',addr:'סמטת החצב 3'},{who:'עומרי',addr:'המרגנית 3',x:681,z:150,approx:1}];
+const DEF=!ISKY?[]:[{who:'עידן',addr:'נחל חרוד 17'},{who:'מיקי',addr:'סיגלון 33'},{who:'אמיר',addr:'נחל בשור 22'},{who:'חן',addr:'הרימון 12'},{who:'עוז ואירנה',addr:'מוריס פישר 6'},{who:'בדוסה',addr:'סמטת החצב 5'},{who:'אביב ש',addr:'סמטת החצב 3'},{who:'עומרי',addr:'המרגנית 3',x:681,z:150,approx:1}];
 let addrs;try{addrs=JSON.parse(localStorage.getItem(LSP+'ky2-addr'))}catch(e){}
 if(!Array.isArray(addrs)||!addrs.length)addrs=DEF.map(a=>({...a}));
 try{if((+localStorage.getItem(LSP+'ky-addrv')||0)<2){for(const d of DEF)if(!addrs.some(a=>a.who===d.who))addrs.push({...d});localStorage.setItem(LSP+'ky-addrv','2');localStorage.setItem(LSP+'ky2-addr',JSON.stringify(addrs))}}catch(e){}
@@ -436,7 +433,11 @@ function geoRoad(text){const m=norm(text).match(/^(.*?)\s*(\d+)\s*$/);const st=m
   let want=4+Math.ceil(n/2)*16;const over=want>tot-4;want=Math.min(tot-4,want);for(const[a,b,w]of segs){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(want<=L){const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,s=n%2?1:-1,off=w/2+2.5;return{x:a[0]+ux*want-uz*off*s,z:a[1]+uz*want+ux*off*s,over}}want-=L}
   const g=segs[segs.length-1];return{x:g[1][0],z:g[1][1],over}}
 // Businesses: names/addresses/coordinates from public Wolt listings (map pins) + OpenStreetMap points of interest; approx=1 marks estimated positions
-const BIZ=[{"who": "פיצה בריבוע", "cat": "פיצרייה", "addr": "העלייה 37", "x": -306.8, "z": 252.3, "item": "הפיצה", "hungry": "בא לך פיצה? רוץ לפיצה בריבוע!"}, {"who": "סנטיאגו", "cat": "בשרים ושווארמה", "addr": "העלייה 33", "x": -301.4, "z": 201.0, "item": "השווארמה"}, {"who": "קיוסקו", "cat": "המבורגר", "addr": "העלייה 29", "x": -330.1, "z": 128.9, "item": "ההמבורגר"}, {"who": "צ׳יבו", "cat": "אוכל רחוב", "addr": "מנחם בגין 44", "x": 412, "z": 734, "item": "הפיתה"}, {"who": "בשרא", "cat": "מסעדת בשרים", "addr": "מנחם בגין 44", "x": 426, "z": 736, "item": "השניצל"}, {"who": "פיצה באבא", "cat": "פיצרייה", "addr": "מנחם בגין 44", "x": 412, "z": 752, "item": "המגש"}, {"who": "בוגי", "cat": "גלידרייה · מרכז רינות", "x": 426, "z": 754, "item": "הגלידה"}, {"who": "הומונגוס", "cat": "המבורגר", "addr": "שייקה אופיר 1", "x": 318.7, "z": -327.5, "item": "ההמבורגר"}, {"who": "פיצה האט", "cat": "פיצרייה", "addr": "שייקה אופיר 2", "x": 402.9, "z": -295.6, "item": "הפיצה"}, {"who": "ג׳פניקה", "cat": "סושי", "addr": "שייקה אופיר 2", "x": 402.9, "z": -295.6, "item": "הסושי"}, {"who": "לאקי צ׳יקן", "cat": "עוף מטוגן", "addr": "שייקה אופיר 2", "x": 402.9, "z": -295.6, "item": "הכנפיים"}, {"who": "חומוס אליהו", "cat": "חומוסייה", "addr": "בן גוריון 1", "x": 385.4, "z": -295.0, "item": "החומוס"}, {"who": "שווארמה קמרה", "cat": "שווארמה", "addr": "הגליל 2", "x": 85.9, "z": 625.6, "item": "השווארמה"}, {"who": "מאפיית המשפחה", "cat": "מאפייה", "addr": "הגליל 2", "x": 85.9, "z": 625.6, "item": "המאפים"}, {"who": "גרניטה", "cat": "בית קפה", "addr": "האושר 5", "x": 1593.5, "z": 391.8, "item": "הקפה"}, {"who": "מקדונלד׳ס", "cat": "המבורגר · תחנת סונול", "addr": "העצמאות", "x": -490.0, "z": -414.9, "item": "הביג מק"}, {"who": "שופרסל", "cat": "סופרמרקט · קניון כפר יונה", "x": 352, "z": -318, "item": "הקניות", "approx": 1}, {"who": "דשא גן", "cat": "עגלת קפה ומשתלה", "addr": "העצמאות 30", "item": "האייס קפה", "approx": 1}, {"who": "עיריית כפר יונה", "cat": "עירייה", "addr": "שרת 4", "approx": 1}, {"who": "קניון הכפר", "cat": "קניון", "x": 195, "z": -20}, {"who": "קניון כפר יונה", "cat": "קניון", "x": 341, "z": -312}, {"who": "דור אלון", "cat": "תחנת דלק", "x": -862, "z": -435}, {"who": "בריכת כפר יונה", "cat": "בריכה", "x": 182, "z": 298}, {"who": "דואר כפר יונה", "cat": "דואר", "x": -188, "z": -194}].map(b=>({...b,biz:true,fixed:true}));
+let BIZ=!ISKY?[]:[{"who": "פיצה בריבוע", "cat": "פיצרייה", "addr": "העלייה 37", "x": -306.8, "z": 252.3, "item": "הפיצה", "hungry": "בא לך פיצה? רוץ לפיצה בריבוע!"}, {"who": "סנטיאגו", "cat": "בשרים ושווארמה", "addr": "העלייה 33", "x": -301.4, "z": 201.0, "item": "השווארמה"}, {"who": "קיוסקו", "cat": "המבורגר", "addr": "העלייה 29", "x": -330.1, "z": 128.9, "item": "ההמבורגר"}, {"who": "צ׳יבו", "cat": "אוכל רחוב", "addr": "מנחם בגין 44", "x": 412, "z": 734, "item": "הפיתה"}, {"who": "בשרא", "cat": "מסעדת בשרים", "addr": "מנחם בגין 44", "x": 426, "z": 736, "item": "השניצל"}, {"who": "פיצה באבא", "cat": "פיצרייה", "addr": "מנחם בגין 44", "x": 412, "z": 752, "item": "המגש"}, {"who": "בוגי", "cat": "גלידרייה · מרכז רינות", "x": 426, "z": 754, "item": "הגלידה"}, {"who": "הומונגוס", "cat": "המבורגר", "addr": "שייקה אופיר 1", "x": 318.7, "z": -327.5, "item": "ההמבורגר"}, {"who": "פיצה האט", "cat": "פיצרייה", "addr": "שייקה אופיר 2", "x": 402.9, "z": -295.6, "item": "הפיצה"}, {"who": "ג׳פניקה", "cat": "סושי", "addr": "שייקה אופיר 2", "x": 402.9, "z": -295.6, "item": "הסושי"}, {"who": "לאקי צ׳יקן", "cat": "עוף מטוגן", "addr": "שייקה אופיר 2", "x": 402.9, "z": -295.6, "item": "הכנפיים"}, {"who": "חומוס אליהו", "cat": "חומוסייה", "addr": "בן גוריון 1", "x": 385.4, "z": -295.0, "item": "החומוס"}, {"who": "שווארמה קמרה", "cat": "שווארמה", "addr": "הגליל 2", "x": 85.9, "z": 625.6, "item": "השווארמה"}, {"who": "מאפיית המשפחה", "cat": "מאפייה", "addr": "הגליל 2", "x": 85.9, "z": 625.6, "item": "המאפים"}, {"who": "גרניטה", "cat": "בית קפה", "addr": "האושר 5", "x": 1593.5, "z": 391.8, "item": "הקפה"}, {"who": "מקדונלד׳ס", "cat": "המבורגר · תחנת סונול", "addr": "העצמאות", "x": -490.0, "z": -414.9, "item": "הביג מק"}, {"who": "שופרסל", "cat": "סופרמרקט · קניון כפר יונה", "x": 352, "z": -318, "item": "הקניות", "approx": 1}, {"who": "דשא גן", "cat": "עגלת קפה ומשתלה", "addr": "העצמאות 30", "item": "האייס קפה", "approx": 1}, {"who": "עיריית כפר יונה", "cat": "עירייה", "addr": "שרת 4", "approx": 1}, {"who": "קניון הכפר", "cat": "קניון", "x": 195, "z": -20}, {"who": "קניון כפר יונה", "cat": "קניון", "x": 341, "z": -312}, {"who": "דור אלון", "cat": "תחנת דלק", "x": -862, "z": -435}, {"who": "בריכת כפר יונה", "cat": "בריכה", "x": 182, "z": 298}, {"who": "דואר כפר יונה", "cat": "דואר", "x": -188, "z": -194}].map(b=>({...b,biz:true,fixed:true}));
+const BCAT={mall:['קניון','הקניות'],supermarket:['סופרמרקט','הקניות'],townhall:['עירייה',null],park:['פארק',null],fuel:['תחנת דלק','הקפה מהתחנה'],sports_centre:['מרכז ספורט',null],community_centre:['מתנ״ס',null],fire_station:['כבאות והצלה',null],clinic:['מרפאה',null],post_office:['דואר','החבילה'],pharmacy:['בית מרקחת','התרופות'],library:['ספרייה','הספר'],stadium:['אצטדיון',null],cafe:['בית קפה','הקפה'],restaurant:['מסעדה','האוכל'],fast_food:['מזון מהיר','הארוחה'],police:['משטרה',null],school:['בית ספר',null]};
+function cityBiz(P){const out=[],seen=new Set();for(const[n0,k,x,z]of P){const c=BCAT[k];if(!c)continue;const n=String(n0).replace('תחנת תדלוק - ','').trim();if(!n||seen.has(n)||/מנהל שיטור/.test(n))continue;seen.add(n);const b={who:n,cat:c[0],x,z,biz:true,fixed:true};if(c[1])b.item=c[1];out.push(b)}
+  if(ISHD)[['אופרה','מסעדה','הנשיא ויצמן 61','הג׳חנון'],['מקדונלד׳ס','המבורגר · קניון לב חדרה','רוטשילד 40','הביג מק'],['קפה קפה','בית קפה · קניון לב חדרה','רוטשילד 40','הקפה'],['אליאן ונויה','מזון מהיר','הרברט סמואל 47','הארוחה'],['בורגרים','המבורגר','הלל יפה 12','הבורגרים'],['ג׳פן ג׳פן','סושי','הלל יפה 11','הסושי']].forEach(([w,c,a,i])=>out.push({who:w,cat:c,addr:a,item:i,approx:1,biz:true,fixed:true}));
+  return out.slice(0,60)}
 const aG=new THREE.Group();S.add(aG);
 function placeOf(a){if(a.x!=null)return a;const g=geocode(a.addr);return g&&!g.multi?{x:g.x,z:g.z}:{x:0,z:0}}
 const tName=a=>a.biz?a.who:'הבית של '+a.who,toName=a=>a.biz?a.who:'בית של '+a.who;
@@ -498,7 +499,7 @@ function toast(t,ms=1600){const e=$('#toast');e.textContent=t;e.style.opacity=1;
 let ac,eng,engG;function audio(){try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(f,d,v=.1,type='square'){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function engine(on,v){if(!ac)return;try{if(!eng){eng=ac.createOscillator();eng.type='sawtooth';engG=ac.createGain();engG.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=600;eng.connect(f).connect(engG).connect(ac.destination);eng.start()}engG.gain.setTargetAtTime(on?.04:0,ac.currentTime,.1);{const av=Math.abs(v),g=Math.min(5,Math.floor(av/8.5)),r=(av-g*8.5)/8.5;eng.frequency.setTargetAtTime(48+r*75+g*9,ac.currentTime,.06)}}catch(e){}}
-function fillStart(){const s=$('#pstart');let v=s.value;if(!v){const k=addrs.findIndex(a=>a.who==='עידן');if(k>=0)v=String(k)}s.innerHTML=(RANDOMM?'<option value="rnd">נקודה אקראית בעיר</option>':'')+addrs.map((a,i)=>`<option value="${i}">${esc(a.who)} — ${esc(a.addr)}</option>`).join('');if(v&&(v==='rnd'||+v<addrs.length))s.value=v}
+function fillStart(){const s=$('#pstart');let v=s.value||'rnd';s.innerHTML=(RANDOMM?'<option value="rnd">נקודה אקראית בעיר</option>':'')+addrs.map((a,i)=>`<option value="${i}">${esc(a.who)} — ${esc(a.addr)}</option>`).join('');if(v&&(v==='rnd'||+v<addrs.length))s.value=v}
 function renderList(){$('#alist').innerHTML=addrs.map((a,i)=>`<div class="it"><div class="nm">${esc(tName(a))}<small>${esc(a.addr)}${a.x!=null?' · מיקום ידני':''}</small></div><button class="btn g s" data-mv="${i}">סימון במפה</button><button class="btn g s" data-here="${i}">למיקומי</button><button class="btn g s" data-del="${i}">מחיקה</button></div>`).join('')}
 function board(){let b=[];try{b=JSON.parse(localStorage.getItem(LSP+'ky-lb'))||[]}catch(e){}return b}
 /* shared leaderboard: Firebase Realtime Database over REST (set window.KY_DB in config.js) */
@@ -506,10 +507,10 @@ const DBURL=String(window.KY_DB||'').trim().replace(/\/+$/,'');let GLB=null;
 let devId='anon';try{devId=localStorage.getItem('ky-dev')||(Math.random().toString(36).slice(2,10)+Date.now().toString(36));localStorage.setItem('ky-dev',devId)}catch(e){}
 const nkey=n=>{let h=0;for(const ch of n)h=(h*31+ch.codePointAt(0))>>>0;return devId+(CITYC?'-'+CITYC:'')+'-'+h.toString(36)};
 async function gFetch(){if(!DBURL)return null;try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),8000);const r=await fetch(DBURL+'/scores.json',{cache:'no-store',signal:ac.signal});clearTimeout(tm);if(!r.ok)return null;const o=await r.json()||{};const best={};for(const v of Object.values(o)){if(!v||typeof v.s!=='number'||typeof v.n!=='string'||(v.c||'')!==CITYC)continue;const n=v.n.slice(0,16);if(!best[n]||best[n].s<v.s)best[n]={n,s:v.s,t:v.t||0}}return Object.values(best).sort((a,b)=>b.s-a.s)}catch(e){return null}}
-async function gSave(n,s){if(!DBURL||!(s>0)||!n)return false;const u=DBURL+'/scores/'+encodeURIComponent(nkey(n))+'.json';try{const r0=await fetch(u,{cache:'no-store'});const old=r0.ok?await r0.json():null;if(old&&typeof old.s==='number'&&old.s>=s)return true;const r=await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(CITYC?{n,s:Math.round(s),t:Date.now(),c:CITYC}:{n,s:Math.round(s),t:Date.now()})});return r.ok}catch(e){return false}}
+async function gSave(n,s){if(!DBURL||!(s>0)||!n||!USER)return false;let tok='';try{tok=await USER.getIdToken()}catch(e){}const q=tok?'?auth='+tok:'';const u=DBURL+'/scores/'+encodeURIComponent(USER.uid+(CITYC?'-'+CITYC:''))+'.json';userStats(n,s,tok);try{const r0=await fetch(u,{cache:'no-store'});const old=r0.ok?await r0.json():null;if(old&&typeof old.s==='number'&&old.s>=s)return true;const r=await fetch(u+q,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({n,s:Math.round(s),t:Date.now(),u:USER.uid},CITYC?{c:CITYC}:{}))});return r.ok}catch(e){return false}}
 function boardRows(list,me){return list.slice(0,10).map((r,i)=>`<div${r.n===me?' class="me"':''}><span>${i+1}. ${esc(r.n)}</span><span>₪${fmt(r.s)}</span></div>`).join('')}
 function renderBoard(){const me=($('#pname').value||'').trim();const loc=board();
-  if(GLB&&GLB.length)$('#lb').innerHTML='<div class="lbt">כל החבר׳ה · מתעדכן אוטומטית</div>'+boardRows(GLB,me);
+  if(GLB&&GLB.length)$('#lb').innerHTML='<div class="lbt">מתעדכן אוטומטית</div>'+boardRows(GLB,me);
   else $('#lb').innerHTML=loc.length?'<div class="lbt">'+(DBURL?'טוען את השיאים של כולם…':'השיאים במכשיר הזה')+'</div>'+boardRows(loc,me):'<div class="lbt" style="opacity:.8">עוד אין שיאים — תהיו הראשונים!</div>';
   if(DBURL&&!renderBoard.busy){renderBoard.busy=true;gFetch().then(g=>{renderBoard.busy=false;if(g){GLB=g;const was=$('#lb').dataset.g;$('#lb').dataset.g='1';if(!was)renderBoard()}})}}
 setInterval(()=>{if(state==='menu'&&DBURL){$('#lb').dataset.g='';renderBoard();aPull()}},30000);
@@ -543,12 +544,12 @@ function startGame(){if(!RANDOMM&&addrs.length<2){toast('צריך לפחות 2 �
   show('#menu',false);show('#over',false);setPlay(true);upd();if(C.fov!==45){C.fov=45;C.updateProjectionMatrix()}between(bday?'היום יום ההולדת של עידן!':'מתכוננים…',bday?'משימה ראשונה: להביא לו עוגה מהמאפייה':rs?'משימות אקראיות ברחבי העיר — סעו!':'יוצאים מהבית של '+addrs[i].who,bday?4:3)}
 function between(a,b,sec,bad){state='between';bT=sec;$('#skipBtn').disabled=true;$('#sub').style.opacity=0;$('#b1').className=bad?'bad':'';tgt.visible=false;$('#b1').textContent=a;$('#b2').textContent=b;show('#between',true);$('#tName').textContent='היעד הבא בעוד רגע';$('#arrow').style.visibility='hidden';$('#tAddr').textContent='';$('#tDist').textContent=''}
 const RNAMES=['דני','מיכל','יוסי','נועה','אבי','שירה','רוני','טל','עומר','מאיה','איתי','הילה','גיל','ליאת','משה','רינה','אלון','קרן','בני','יעל','שי','דנה','עמית','אורית','חיים','סיגל','ניר','לימור','רועי','אפרת'];
-function randAddr(x,z,dmin,dmax){const A=(D.addr||[]).filter(r=>{const d=Math.hypot(r[2]-x,r[3]-z);return d>=dmin&&d<=dmax&&r[2]>AREA[0]+60&&r[2]<AREA[1]-60&&r[3]>AREA[2]+60&&r[3]<AREA[3]-60});const r=A.length?A[(Math.random()*A.length)|0]:(D.addr||[[ '',0,0,0]])[0];
-  const a={who:RNAMES[(Math.random()*RNAMES.length)|0],addr:r[0]+' '+r[1],x:r[2],z:r[3],rnd:true};a.px=a.x;a.pz=a.z;const d=doorOf(a);a.dx=d.x;a.dz=d.z;return a}
+function randAddr(x,z,dmin,dmax){const A=(D.addr||[]).filter(r=>{const d=Math.hypot(r[2]-x,r[3]-z);return d>=dmin&&d<=dmax&&r[2]>AREA[0]+60&&r[2]<AREA[1]-60&&r[3]>AREA[2]+60&&r[3]<AREA[3]-60});let r=A.length?A[(Math.random()*A.length)|0]:(D.addr&&D.addr.length?D.addr[(Math.random()*D.addr.length)|0]:null);if(!r){const n=nodes[(Math.random()*nodes.length)|0]||{x:0,z:0};r=['מרכז '+(CITYNAME||'היישוב'),'',n.x,n.z]}
+  const a={who:RNAMES[(Math.random()*RNAMES.length)|0],addr:(r[0]+' '+r[1]).trim(),x:r[2],z:r[3],rnd:true};a.px=a.x;a.pz=a.z;const d=doorOf(a);a.dx=d.x;a.dz=d.z;return a}
 function nextTarget(){const mode=$('#pmode').value;
-  if(RANDOMM){for(let k=TG.length-1;k>=0;k--)if(TG[k].rnd)TG.splice(k,1);const deliverR=carry&&mode!=='biz';const wantBiz=mode==='biz'||(mode==='all'&&!deliverR&&Math.random()<.45);
+  if(RANDOMM){for(let k=TG.length-1;k>=0;k--)if(TG[k].rnd)TG.splice(k,1);const deliverR=carry&&mode!=='biz';const hasBiz=TG.some(a=>a.biz);const wantBiz=hasBiz&&(mode==='biz'||(mode==='all'&&!deliverR&&Math.random()<.45));
     if(!wantBiz&&!(addrs.length&&Math.random()<.2)){TG.push(randAddr(pl.x,pl.z,ARRIVE*4,mode==='houses'?1500:1300))}}const far=i=>i!==ti&&Math.hypot(TG[i].dx-pl.x,TG[i].dz-pl.z)>ARRIVE*3;let pool=TG.map((a,i)=>i).filter(i=>far(i)&&(mode==='houses'?!TG[i].biz:mode==='biz'?TG[i].biz:true));
-  const deliver=carry&&mode!=='biz'?pool.filter(i=>!TG[i].biz):[];if(deliver.length)pool=deliver;else{carry=null;if(mode==='all'&&pool.some(i=>TG[i].biz)&&pool.some(i=>!TG[i].biz)){const wantBiz=Math.random()<.5;pool=pool.filter(i=>!!TG[i].biz===wantBiz)}}if(!pool.length){toast('כל הבתים צמודים — הוסיפו כתובת רחוקה',3000);toMenu();return}
+  const deliver=carry&&mode!=='biz'?pool.filter(i=>!TG[i].biz):[];if(deliver.length)pool=deliver;else{carry=null;if(mode==='all'&&pool.some(i=>TG[i].biz)&&pool.some(i=>!TG[i].biz)){const wantBiz=Math.random()<.5;pool=pool.filter(i=>!!TG[i].biz===wantBiz)}}if(!pool.length&&RANDOMM){TG.push(randAddr(pl.x,pl.z,ARRIVE*4,1500));pool=[TG.length-1]}if(!pool.length){toast('כל הבתים צמודים — הוסיפו כתובת רחוקה',3000);toMenu();return}
   if(RANDOMM&&TG.length&&TG[TG.length-1].rnd)ti=TG.length-1;else ti=pool[(Math.random()*pool.length)|0];if(bday===1)ti=TG.findIndex(b=>b.who==='מאפיית המשפחה');else if(bday===2){ti=TG.findIndex(b=>b.who==='עידן'&&!b.biz);carry='העוגה'}
   const a=TG[ti];const rd=route(pl.x,pl.z,a.dx,a.dz);
   tLeft=(rd/8+22)*Math.max(.85,1-.015*level);tLeft=Math.max(32,Math.round(tLeft*2)/2);tAllot=tLeft;
@@ -559,11 +560,11 @@ function subtitle(p){const e=$('#sub');e.innerHTML=esc(p[0])+'<b>'+esc(p[1])+'</
 const SKIP=50;function skipTarget(){if(state!=='play')return;if(bday&&bday<3){bday=3;carry=null}score-=SKIP;streak=0;upd();beep(240,.15,.08);toast('החלפת יעד — ירדו '+SKIP+' ₪',1300);const f=tLeft/(tAllot||tLeft);nextTarget();tLeft=Math.max(8,Math.round(tLeft*f*2)/2)}
 function success(){const a=TG[ti],was=carry,bd=bday;const mult=(1+streak*.25)*(bd===2?2:was?1.5:1),pts=Math.round((100+tLeft*10)*mult);carry=a.biz&&a.item&&$('#pmode').value!=='biz'?a.item:null;if(bd===1){bday=2;carry='העוגה'}else if(bd===2){bday=3;confetti(pl.x,pl.z)}score+=pts;streak++;level++;upd();beep(880,.12);setTimeout(()=>beep(1320,.2),120);
   if(bd===2){between('מזל טוב עידן!','\u2066+₪'+fmt(pts)+'\u2069 · העוגה הגיעה בזמן — יום הולדת שמח!',6);return}
-  between(was?'משלוח הושלם!':'משימה הושלמה!','\u2066+₪'+fmt(pts)+'\u2069 · '+(bd===1?'לקחת את העוגה — עכשיו מהר לעידן!':carry?'לקחת את '+carry+' — עכשיו משלוח לאחד החבר׳ה':(streak>1?'רצף \u2066×'+(1+streak*.25).toFixed(2)+'\u2069 · ':'')+'נשארו '+tLeft.toFixed(1)+' שניות'),5)}
+  between(was?'משלוח הושלם!':'משימה הושלמה!','\u2066+₪'+fmt(pts)+'\u2069 · '+(bd===1?'לקחת את העוגה — עכשיו מהר לעידן!':carry?'לקחת את '+carry+' — עכשיו משלוח ללקוח':(streak>1?'רצף \u2066×'+(1+streak*.25).toFixed(2)+'\u2069 · ':'')+'נשארו '+tLeft.toFixed(1)+' שניות'),5)}
 function fail(){lives--;streak=0;carry=null;if(bday&&bday<3)bday=3;upd();beep(180,.4,.15);if(lives<=0){gameOver();return}between('המשימה נכשלה!','נגמר הזמן · נשארו '+lives+' ניסיונות',5,true)}
 function gameOver(){state='over';tgt.visible=false;show('#between',false);if(pl.car)exitCar();const n=($('#pname').value||'שחקן אנונימי').trim().slice(0,16);const fin=score;let b=board();if(score>0)b.push({n,s:score});b.sort((x,y)=>y.s-x.s);b=b.slice(0,10);try{localStorage.setItem(LSP+'ky-lb',JSON.stringify(b))}catch(e){}
   const rank=b.findIndex(r=>r.s===score&&r.n===n)+1;$('#oText').textContent=n+', צברת \u2066'+(score<0?'−':'')+'₪'+fmt(Math.abs(score))+'\u2069'+(rank===1&&score>0?' — שיא חדש!':rank?' · מקום '+rank+' בטבלה':'');show('#over',true);setPlay(false);
-  if(DBURL&&fin>0){$('#oText').textContent+=' · שומר בטבלה המשותפת…';gSave(n,fin).then(ok=>gFetch()).then(g=>{if(g){GLB=g;const k=g.findIndex(r=>r.n===n&&r.s>=fin)+1;$('#oText').textContent=n+', צברת \u2066₪'+fmt(fin)+'\u2069'+(k===1?' — מקום ראשון בטבלה של החבר׳ה!':k?' · מקום '+k+' בטבלה של החבר׳ה':'')}else{$('#oText').textContent=$('#oText').textContent.replace(' · שומר בטבלה המשותפת…',' · לא הצלחתי להתחבר לטבלה המשותפת')}})}}
+  if(!USER&&fin>0)$('#oText').textContent+=' · שיחקת כאורח — התחברו עם Google כדי לשמור ניקוד';if(DBURL&&fin>0&&USER){$('#oText').textContent+=' · שומר בטבלה…';gSave(n,fin).then(ok=>gFetch()).then(g=>{if(g){GLB=g;const k=g.findIndex(r=>r.n===n&&r.s>=fin)+1;$('#oText').textContent=n+', צברת \u2066₪'+fmt(fin)+'\u2069'+(k===1?' — מקום ראשון ב'+CITYNAME+'!':k?' · מקום '+k+' בטבלה של '+CITYNAME:'')}else{$('#oText').textContent=$('#oText').textContent.replace(' · שומר בטבלה…',' · לא הצלחתי להתחבר לטבלה')}})}}
 function upd(){$('#score').textContent=(score<0?'−':'')+'₪'+fmt(Math.abs(score));$('#lives').textContent='♥'.repeat(Math.max(0,lives))+'♡'.repeat(3-Math.max(0,lives))}
 function toMenu(){liveDel();if(pl.car)exitCar();state='menu';if(aDirty){aDirty=false;buildAddr()}tgt.visible=false;setPlay(false);show('#over',false);show('#between',false);renderBoard();show('#menu',true)}
 function nearCar(){let b=null,bd=5.5;for(const c of cars){if(c.mode!=='ai'&&c.mode!=='park')continue;const d=Math.hypot(c.x-pl.x,c.z-pl.z)-c.T.L/2+2.3;if(d<bd){bd=d;b=c}}return b}
@@ -590,7 +591,41 @@ $('#addMap').onclick=()=>{const n=newA();if(n){clr();camX=pl.x;camZ=pl.z;placeZo
 $('#addHere').onclick=()=>{const n=newA();if(!played){toast('מיקום זמין אחרי שמתחילים לשחק',2200);return}if(n&&!tooClose(pl.x,pl.z,-1)){addrs.push({...n,x:pl.x,z:pl.z});save();buildAddr();clr();toast('נוסף!')}};
 $('#addrReset').onclick=()=>{addrs=DEF.map(a=>({...a}));save();buildAddr()};
 $('#manage').onclick=()=>{show('#addrP',true);aPull()};$('#addrClose').onclick=()=>show('#addrP',false);
-$('#go').onclick=()=>{const nm=$('#pname').value.trim();if(!nm){$('#pname').focus();$('#pname').style.borderColor='#ff3d8b';toast('כתבו את השם שלכם — כדי להיכנס לטבלת השיאים',2200);return}try{localStorage.setItem('ky-name',nm)}catch(e){}startGame()};
+/* ---------- city picker, sign-in, start ---------- */
+let CITIES=[],CSEL=null;const cn=t=>String(t).replace(/[\s\-–־'"׳״()]/g,'').replace(/יי/g,'י').replace(/וו/g,'ו');
+fetch('cities.json').then(r=>r.json()).then(L=>{CITIES=L;const c=L.find(x=>x[0]===CITYID);if(c){CITYNAME=CITYNAME||c[1];CSEL=c}$('#pcity').value=CSEL?CSEL[1]:'';setCityName()}).catch(()=>{});
+function setCityName(){document.title=(CITYNAME||'ישראל')+' ראן';$('#lbh').textContent='🏆 השיאים ב'+(CITYNAME||'יישוב');}
+function sugg(){const q=cn($('#pcity').value);const box=$('#csug');if(!q){box.hidden=true;return}const st=[],inn=[];for(const c of CITIES){const k=cn(c[1]);if(k.startsWith(q))st.push(c);else if(k.includes(q))inn.push(c);if(st.length>=8)break}
+  const L=st.concat(inn).slice(0,8);box.innerHTML=L.length?L.map((c,i)=>`<div data-i="${c[0]}"${i?'':' class="on"'}>${esc(c[1])}</div>`).join(''):'<div style="opacity:.6;cursor:default">לא מצאתי יישוב בשם הזה</div>';box.hidden=false;sugg.L=L}
+$('#pcity').addEventListener('input',()=>{CSEL=null;sugg()});$('#pcity').addEventListener('focus',()=>{if($('#pcity').value&&!CSEL)sugg()});
+$('#pcity').addEventListener('keydown',e=>{if(e.key==='Enter'&&sugg.L&&sugg.L[0]&&!$('#csug').hidden){pickCity(sugg.L[0]);e.preventDefault()}});
+$('#csug').addEventListener('pointerdown',e=>{const d=e.target.closest('[data-i]');if(!d)return;e.preventDefault();pickCity(CITIES.find(c=>c[0]===+d.dataset.i))});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.cityin'))$('#csug').hidden=true});
+function pickCity(c){if(!c)return;CSEL=c;$('#pcity').value=c[1];$('#csug').hidden=true;$('#pcity').style.borderColor='';if(!$('#pname').value)$('#pname').focus()}
+function begin(){const nm=$('#pname').value.trim()||(USER&&(USER.displayName||'').split(' ')[0])||'';if(!CSEL){const q=cn($('#pcity').value);const c=CITIES.find(x=>cn(x[1])===q);if(c)CSEL=c}
+  if(!CSEL){$('#pcity').focus();$('#pcity').style.borderColor='#ff3d8b';toast('בחרו יישוב מהרשימה',2000);return}
+  if(!nm){$('#pname').focus();$('#pname').style.borderColor='#ff3d8b';toast('כתבו את השם שלכם',2000);return}$('#pname').value=nm;
+  try{localStorage.setItem('ky-name',nm);localStorage.setItem('ky-city',CSEL[0])}catch(e){}
+  if(CSEL[0]!==CITYID){toast('טוען את המפה של '+CSEL[1]+'…',4000);$('#go').disabled=true;location.href='?c='+CSEL[0]+'&n='+encodeURIComponent(CSEL[1])+'&go=1';return}startGame()}
+$('#go').onclick=begin;
+/* Firebase sign-in (Google / Apple). Config comes from config.js: window.KY_FB={apiKey,authDomain,projectId,appId} */
+let USER=null,FBA=null;
+function loadScript(u){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
+let fbP=null;function fbInit(){if(fbP)return fbP;const C=window.KY_FB;if(!C||!C.apiKey)return fbP=Promise.reject(new Error('cfg'));const v='https://www.gstatic.com/firebasejs/10.12.2/';
+  fbP=loadScript(v+'firebase-app-compat.js').then(()=>loadScript(v+'firebase-auth-compat.js')).then(()=>{firebase.initializeApp(C);FBA=firebase.auth();FBA.onAuthStateChanged(u=>{USER=u;renderMe()});FBA.getRedirectResult().catch(e=>toast('ההתחברות נכשלה: '+(e.code||e.message),3000));return FBA});return fbP}
+fbInit().catch(()=>{});
+async function signIn(kind){let A;try{A=await fbInit()}catch(e){toast('הכניסה עם '+(kind==='apple'?'Apple':'Google')+' עוד לא הופעלה במשחק — אפשר לשחק כאורח',3200);return}
+  const pr=kind==='apple'?new firebase.auth.OAuthProvider('apple.com'):new firebase.auth.GoogleAuthProvider();if(kind==='apple'){pr.addScope('name');pr.addScope('email')}
+  try{await A.signInWithPopup(pr)}catch(e){if(/popup|cancelled-popup|operation-not-supported/.test(e.code||''))A.signInWithRedirect(pr);else toast('ההתחברות נכשלה: '+(e.code||e.message),3200)}}
+$('#gLogin').onclick=()=>signIn('google');$('#aLogin').onclick=()=>signIn('apple');
+function renderMe(){const b=$('#meBox');if(USER){const nm=(USER.displayName||USER.email||'').split(' ')[0];if(!$('#pname').value)$('#pname').value=nm.slice(0,16);
+    b.innerHTML='מחובר/ת: <b>'+esc(USER.displayName||USER.email||'')+'</b> · הניקוד נשמר <a id="logout">התנתקות</a><div id="myBest"></div>';b.hidden=false;$('#logout').onclick=()=>FBA&&FBA.signOut();
+    $('#gLogin').hidden=$('#aLogin').hidden=true;$('#go').textContent='🎮 יאללה, מתחילים';myBest()}
+  else{b.hidden=true;$('#gLogin').hidden=$('#aLogin').hidden=false;$('#go').textContent='🎮 שחק כאורח'}}
+async function myBest(){if(!USER||!DBURL)return;try{const r=await fetch(DBURL+'/users/'+USER.uid+'.json?auth='+await USER.getIdToken());const d=r.ok?await r.json():null;if(d&&$('#myBest'))$('#myBest').textContent='השיא שלך ב'+CITYNAME+': ₪'+fmt((d.best||{})[CITYC||'ky']||0)+' · סך הכול צברת ₪'+fmt(d.total||0)+' ב-'+(d.games||0)+' משחקים'}catch(e){}}
+async function userStats(n,s,tok){if(!USER||!DBURL||!tok)return;const u=DBURL+'/users/'+USER.uid+'.json?auth='+tok;try{const r=await fetch(u);const d=(r.ok&&await r.json())||{};const best=d.best||{};const k=CITYC||'ky';best[k]=Math.max(best[k]||0,Math.round(s));
+  await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,best,total:Math.round((d.total||0)+s),games:(d.games||0)+1,t:Date.now()})})}catch(e){}}
+
 $('#again').onclick=startGame;$('#toMenu').onclick=toMenu;$('#quit').onclick=()=>{const q=$('#quit');if(q.dataset.sure){delete q.dataset.sure;q.textContent='תפריט';if(score>0)gameOver();else toMenu();return}q.dataset.sure=1;q.textContent='לצאת?';setTimeout(()=>{delete q.dataset.sure;q.textContent='תפריט'},2500)};
 $('#zin').onclick=()=>zoom=Math.max(45,zoom/1.25);$('#zout').onclick=()=>zoom=Math.min(500,zoom*1.25);$('#north').onclick=()=>{if(!pl.car)camYaw=0};
 $('#carBtn').onclick=toggleCar;$('#skipBtn').onclick=skipTarget;{const bb=$('#brakeBtn');const on=e=>{e.preventDefault();brakeHeld=true},off=()=>brakeHeld=false;bb.addEventListener('pointerdown',on);bb.addEventListener('pointerup',off);bb.addEventListener('pointercancel',off);bb.addEventListener('pointerleave',off)}
@@ -844,13 +879,14 @@ function frame(now){const rdtB=(now-last)/1000,rdt=rdtB,dt=Math.min(.1,rdt),t=no
 window.KY={set zoom(v){zoom=v},get peds(){return peds},setRain(v){rainTgt=v;rainLeft=60;RAIN=v},get bumps(){return BUMPS},get live(){return LIVE},get night(){return NIGHT},get state(){return state},get pl(){return{x:pl.x,z:pl.z,car:!!pl.car,v:pl.car?pl.car.v:0}},get fps(){return FPS},get tLeft(){return tLeft},get score(){return score},get lives(){return lives},get target(){return TG[ti]},targets:()=>TG,get carry(){return carry},addrs:()=>addrs,cars:()=>cars.map(c=>({m:c.mode,x:c.x,z:c.z,v:c.v,h:c.h,stuck:c.stuck||0})),tp:(x,z)=>{if(pl.car){pl.car.x=x;pl.car.z=z}pl.x=x;pl.z=z},insideB:(x,z)=>insideB(x,z),door:i=>doorOf(addrs[i]),doorFor:a=>doorOf(a),setT:v=>{tLeft=v},setScore:v=>{score=v;upd()},bb:()=>BBPTS||[],setSpeed:v=>setSpeed(v),setShadows:v=>{R.shadowMap.enabled=v;S.traverse(o=>{if(o.material)o.material.needsUpdate=true})},carsRaw:()=>cars,carBlocked:c=>{let n=0;const fx=Math.sin(c.h),fz=-Math.cos(c.h);for(const off of c.T.circ){const o={x:c.x+fx*off,z:c.z+fz*off};if(collide(o,c.T.cr))n++}return n},placeCar:(x,z,hx,hz)=>{let c=pl.car||cars.find(o=>o.mode==='park');if(!c)return;if(pl.car)pl.car=null;c.x=x;c.z=z;c.h=Math.atan2(hx-x,-(hz-z));c.v=c.vx=c.vz=0;c.mode='player';pl.car=c;pl.x=x;pl.z=z},free:(x,z)=>freeAt(x,z,1.2),freeSpot:(x,z)=>freeSpot(x,z),realAddrs:()=>D.addr.map(a=>({px:a[2],pz:a[3],n:a[0]+' '+a[1]})),nearCar:()=>{const c=nearCar();return c?{x:c.x,z:c.z,m:c.mode}:null},toggleCar,geocode:t=>geocode(t),route,stats:()=>({roads:roads.length,edges:edges.length,nodes:nodes.length,houses:D.houses.length,bld:D.bld.length,calls:R.info.render.calls,tris:R.info.render.triangles})};
 
 (async()=>{try{
-  const r=await fetch('data.json');const rd=r.body.getReader();let got=0;const ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#lmsg').textContent='טוען את המפה… '+Math.round(got/1024)+' KB';$('#lbar').style.width=Math.min(95,got/2900)+'%'}
-  const b=new Uint8Array(got);let o=0;for(const c of ch){b.set(c,o);o+=c.length}D=JSON.parse(new TextDecoder().decode(b));
+  const r=await fetch(DATAF);if(!r.ok)throw new Error('אין עדיין מפה ליישוב הזה');const rd=r.body.getReader();let got=0;const ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#lmsg').textContent='טוען את המפה… '+Math.round(got/1024)+' KB';$('#lbar').style.width=Math.min(95,got/2900)+'%'}
+  const b=new Uint8Array(got);let o=0;for(const c of ch){b.set(c,o);o+=c.length}D=JSON.parse(new TextDecoder().decode(b));if(!ISKY)BIZ=cityBiz(D.pois||[]);
   $('#lmsg').textContent='בונה את היישוב…';await new Promise(r=>setTimeout(r,30));
   if(document.fonts)await Promise.race([document.fonts.load('900 40px Rubik'),new Promise(r=>setTimeout(r,2500))]);
   buildWorld();EPOOL=edges.map((e,i)=>i).filter(i=>edges[i].sp>=11&&edges[i].L>10);for(const i of EPOOL.slice())if(edges[i].sp>=17)EPOOL.push(i,i);BPOOL=EPOOL.filter(i=>edges[i].sp>=17&&!edges[i].ow);
   buildAddr();const s0=addrs[0]?doorOf(addrs[0]):(TG[0]?{x:TG[0].dx,z:TG[0].dz}:{x:0,z:0});pl.x=s0.x;pl.z=s0.z;camX=pl.x;camZ=pl.z;mkCars();buildMini();renderBoard();
-  try{const gv=localStorage.getItem('ky-gfx');if(gv)setGfx(gv)}catch(e){}$('#load').remove();state='menu';show('#menu',true);
+  try{const gv=localStorage.getItem('ky-gfx');if(gv)setGfx(gv)}catch(e){}$('#load').remove();state='menu';show('#menu',true);setCityName();
+  if(QS.get('go')&&$('#pname').value.trim()){history.replaceState(null,'','?c='+CITYID+(CITYN0?'&n='+encodeURIComponent(CITYN0):''));startGame()}
 }catch(err){$('#lmsg').textContent='שגיאה בטעינת המפה: '+err.message;console.error(err)}})();
 requestAnimationFrame(frame);
 }
