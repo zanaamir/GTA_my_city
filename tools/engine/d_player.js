@@ -1,0 +1,16 @@
+const P=new THREE.Group();
+const PMt={shirt:PBR({color:'#a3332b',roughness:.8}),skin:PBR({color:'#c98f6c',roughness:.62}),jean:PBR({color:'#2c3a55',roughness:.9}),hair:PBR({color:'#241a14',roughness:.8}),shoe:PBR({color:'#e8e8e6',roughness:.6}),helm:PBR({color:'#e6e8ea',roughness:.25})};
+const torso=new THREE.Mesh(HUM.torso,PMt.shirt),head=new THREE.Mesh(HUM.head,PMt.skin),hairM=new THREE.Mesh(HUM.hair,PMt.hair),helm=new THREE.Mesh(new THREE.SphereGeometry(.15,16,12).scale(1,1.05,1.12).translate(0,1.68,0),PMt.helm),visr=new THREE.Mesh(boxAt(.21,.11,.05,0,1.67,-.145),PMt.hair);P.add(torso,head,hairM,helm,visr,new THREE.Mesh(HUM.hips,PMt.jean));
+const legG=x=>{const g=new THREE.Group();g.add(new THREE.Mesh(HUM.thigh,PMt.jean));const k=new THREE.Group();k.add(new THREE.Mesh(HUM.shin,PMt.jean),new THREE.Mesh(HUM.shoe,PMt.shoe));k.position.y=-.42;g.add(k);g.position.set(x,.9,0);P.add(g);return g},armG=x=>{const g=new THREE.Group();g.add(new THREE.Mesh(HUM.arm,PMt.skin));g.position.set(x,1.42,0);P.add(g);return g};
+const lL=legG(-.095),lR=legG(.095),aL=armG(-.215),aR=armG(.215);P.traverse(o=>{if(o.isMesh)o.castShadow=true});
+/* running / standing / riding poses; legs bend at the knee */
+function poseHuman(L,ph,run){const s=Math.sin(ph),k=run;L[0].rotation.x=s*.85*k+.08*k;L[1].rotation.x=-s*.85*k+.08*k;L[2].rotation.x=-s*.75*k;L[3].rotation.x=s*.75*k;L[2].rotation.z=-.07;L[3].rotation.z=.07;const kn=(g,a)=>{const c=g.children[1];if(c)c.rotation.x=-a};kn(L[0],(.15+Math.max(0,Math.sin(ph-1.15))*1.35)*k);kn(L[1],(.15+Math.max(0,Math.sin(ph+PI-1.15))*1.35)*k)}
+function poseRide(L){L[0].rotation.x=L[1].rotation.x=1.38;L[0].rotation.z=-.1;L[1].rotation.z=.1;L[0].children[1].rotation.x=L[1].children[1].rotation.x=-1.42;L[2].rotation.x=L[3].rotation.x=1.02;L[2].rotation.z=-.1;L[3].rotation.z=.1}
+S.add(P);
+const halo=new THREE.Mesh(new THREE.RingGeometry(3.2,4,32),new THREE.MeshBasicMaterial({color:'#ffc23d',transparent:true,opacity:.85,depthWrite:false,depthTest:false}));halo.renderOrder=9;halo.rotation.x=-PI/2;halo.position.y=.5;halo.layers.set(1);S.add(halo);
+
+/* target marker: glowing ring to stop in, and a light column seen from far away */
+const tgt=new THREE.Group();const ring=new THREE.Mesh(new THREE.RingGeometry(4.6,5.2,56),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,.75,.12),side:THREE.DoubleSide,transparent:true,depthWrite:false}));ring.rotation.x=-PI/2;ring.position.y=.06;ring.renderOrder=3;
+const gradT=(()=>{const c=mkC(4,128),g=c.getContext('2d'),l=g.createLinearGradient(0,0,0,128);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=l;g.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})();
+const beam=new THREE.Mesh(new THREE.CylinderGeometry(4.9,4.9,2.6,40,1,true).translate(0,1.3,0),new THREE.MeshBasicMaterial({map:gradT,color:new THREE.Color(1.8,.6,.12),transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.45,.7,90,10,1,true).translate(0,45,0),new THREE.MeshBasicMaterial({map:gradT,color:new THREE.Color(1.6,.6,.15),transparent:true,opacity:.4,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));tgt.add(ring,beam,pillar);tgt.visible=false;S.add(tgt);
