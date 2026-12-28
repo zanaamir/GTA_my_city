@@ -49,7 +49,6 @@ s=s[:i]+r"""function GROUND(o,kind){const soil=/land|dirt|far/.test(kind),rel=ki
   s.uniforms.uGr={value:GRASS.map};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWN;varying float vH;')
    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-${kind==='far'||wtr?'':'{highp vec2 w=(modelMatrix*vec4(position,1.)).xz;objectNormal=normalize(vec3(hT(w-vec2(16.,0.))-hT(w+vec2(16.,0.)),32.,hT(w-vec2(0.,16.))-hT(w+vec2(0.,16.))));}'}
 vWN=objectNormal;`).replace('#include <project_vertex>',`#include <project_vertex>
 vH=dyH+transformed.y;${kind==='land'?'{float ds=length(mvPosition.xyz);mvPosition.xyz-=viewMatrix[1].xyz*(.05+ds*.003);gl_Position=projectionMatrix*mvPosition;}':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uNoise,uRf,uGr;uniform mat4 uRM;uniform vec4 uPl;uniform float uRk,uTm;float pud,wt;varying vec3 vWN;varying float vH;')
@@ -75,8 +74,10 @@ cut("function mkG(g,mat,ro)","const uvS=")
 cut("function ribbon(g,P,w,y,c)","function disc(")
 cut("function nid(p)","/* ---------- spatial queries")
 cut("/* ---------- world ----------","/* ---------- city cells",rd('t2_world.js')+'\n')
+R("vWP=(modelMatrix*wpG).xyz;}","vWP=(modelMatrix*wpG).xyz;vWP.y+=dyH;}")
+R("mix(.62,1.,smoothstep(0.,1.6,vWP.y))","mix(.62,1.,smoothstep(0.,.48,vF.y))")
 R("const CS=130,CELLS=new Map();","const CS=TL/16;")
-R("function flush(m,mat,cell,cast,recv=true){if(!m.i.length)return null;const g=new THREE.BufferGeometry();","function flush(m,mat,cell,cast,recv=true){if(!m.i.length)return null;const g=new THREE.BufferGeometry();if(!cell.rel){const p=m.p;for(let i=0;i<p.length;i+=3){p[i]-=cell.x;p[i+2]-=cell.z}}")
+R("function flush(m,mat,cell,cast,recv=true){if(!m.i.length)return null;const g=new THREE.BufferGeometry();","function flush(m,mat,cell,cast,recv=true){if(!m.i.length)return null;const g=new THREE.BufferGeometry();if(!cell.rel){const p=m.p;for(let i=0;i<p.length;i+=3){p[i+1]+=HY(p[i],p[i+2]);p[i]-=cell.x;p[i+2]-=cell.z}}else{const p=m.p;for(let i=0;i<p.length;i+=3)p[i+1]+=HY(p[i]+cell.x,p[i+2]+cell.z)}")
 R("const o=new THREE.Mesh(g,mat);o.matrixAutoUpdate=false;","const o=markY(new THREE.Mesh(g,mat),cell.x,cell.z);")
 R("const CK={","const CK={conc:cHex('#b9b5ab'),concd:cHex('#77736b'),rail:cHex('#c3c9cc'),")
 R("if(fl>1)Q3(k,k+1,FH,H,...up,1,fl,","if(k===0)Q3(0,N,-1.6,0,...blankT,-.48,0,3);if(fl>1)Q3(k,k+1,FH,H,...up,1,fl,")
@@ -147,11 +148,16 @@ R("mixC(hemi.groundColor,[.62,.50,.38],[.22,.16,.13],NIGHT);","if(DEM){landCol(h
 R("let lampHead=null,lampPool=null,lampGlow=null,beams=null,lampAt=null;const LG=new Map();","let lampHead=null,lampPool=null,lampGlow=null,beams=null,lampAt=null;const _n3=new THREE.Vector3(),_up3=new THREE.Vector3(0,1,0);\n/* lay a flat decal on the slope */const layOn=(o,x,z,yaw)=>{const[a,b]=slopeAt(x,z,6);o.quaternion.setFromUnitVectors(_up3,_n3.set(-a,1,-b).normalize());o.quaternion.multiply(_q1.setFromAxisAngle(_up3,yaw||0))};")
 i=s.index("function buildLights(){");j=s.index("const pole=new THREE.InstancedMesh",i);s=s[:i]+"function buildLights(){if(lampPool||!cars.length)return;const n=Q===2?420:220;\n  "+s[j:]
 R("lampGlow.frustumCulled=false;","lampGlow.frustumCulled=false;markY(lampGlow,0,0,1.0002);")
-R("O2.position.set(l[3],.02,l[4]);O2.rotation.set(0,0,0);","O2.position.set(l[3],.05,l[4]);layOn(O2,l[3],l[4],0);")
+R("O2.position.set(l[3],.02,l[4]);O2.rotation.set(0,0,0);","O2.position.set(l[3],.05+HY(l[3],l[4]),l[4]);layOn(O2,l[3],l[4],0);")
 R("pos.setXYZ(i,l[3],7.4,l[4])","pos.setXYZ(i,l[3],7.4+HY(l[3],l[4]),l[4])")
 R("v.set(b[1][3],7.2,b[1][4],","v.set(b[1][3],7.2+HY(b[1][3],b[1][4]),b[1][4],")
-R("O2.position.set(c.x+Math.sin(c.h)*f,.03,c.z-Math.cos(c.h)*f);O2.rotation.set(0,-c.h,0);","{const bx=c.x+Math.sin(c.h)*f,bz=c.z-Math.cos(c.h)*f;O2.position.set(bx,.05+(c.y||0),bz);layOn(O2,bx,bz,-c.h)}")
-R("U.uHp.value.set(c.x+fx*c.T.L*.5,.95,","U.uHp.value.set(c.x+fx*c.T.L*.5,.95+(c.y||0),")
+R("O2.position.set(c.x+Math.sin(c.h)*f,.03,c.z-Math.cos(c.h)*f);O2.rotation.set(0,-c.h,0);","{const bx=c.x+Math.sin(c.h)*f,bz=c.z-Math.cos(c.h)*f;O2.position.set(bx,.05+(c.y||0)+HY(bx,bz),bz);layOn(O2,bx,bz,-c.h)}")
+R("U.uHp.value.set(c.x+fx*c.T.L*.5,.95,","U.uHp.value.set(c.x+fx*c.T.L*.5,.95+(c.y||0)+HY(c.x,c.z),")
+R("O2.position.set(l[0],0,l[1]);","O2.position.set(l[0],HY(l[0],l[1]),l[1]);")
+R("O2.position.set(p.x,p.y+bob,p.z)","O2.position.set(p.x,p.y+bob+HY(p.x,p.z),p.z)")
+R("const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?1.5:1.1);","/* a real graphics card gets full resolution; built-in graphics start lower */const BIGGPU=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return /NVIDIA|GeForce|RTX|GTX|Radeon (RX|Pro)|Apple M|Arc/i.test(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'')}catch(e){return false}})();const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?(BIGGPU?1.5:1):1);")
+R("RT.samples=COARSE?2:4;","RT.samples=BIGGPU?4:2;")
+R("if(aqT<3)return;const f=aqN/aqT;aqT=aqN=0;if(f<33){if(++aqBad<2)return;aqBad=0;if(dprK>.72)","if(aqT<2)return;const f=aqN/aqT;aqT=aqN=0;if(f<36){if(++aqBad<2)return;aqBad=0;if(f<25&&Q===2){setQ(1)}else if(dprK>.72)")
 # ---------- people ----------
 R("function pedPlace(p,x,z){for(let k=0;k<6;k++){const ne=nearEdge(x+(rnd()-.5)*30,z+(rnd()-.5)*30,90);if(!ne)continue;","function pedPlace(p,x,z){p.e=null;p.tr=null;for(let k=0;k<5;k++){const ne=nearEdge(x+(rnd()-.5)*30,z+(rnd()-.5)*30,90);if(!ne)continue;{const q=edges[ne.e];if(!q.r.ur||q.y0||q.y1||q.kc===0||q.kc===9)continue}")
 R("return true}return false}\nfunction eMarg","return true}p.e=null;return false}\nfunction eMarg")
@@ -209,7 +215,7 @@ R("if(Math.hypot(a.dx-pl.x,a.dz-pl.z)<ARRIVE)success()","if(Math.hypot(a.dx-pl.x
 R("P.position.set(c.x-Math.sin(c.h)*.2*-1*-1,-.04,c.z+Math.cos(c.h)*.2)","P.position.set(c.x-Math.sin(c.h)*.2,-.04+(c.y||0),c.z+Math.cos(c.h)*.2)")
 R("P.position.set(pl.x,Math.abs(Math.cos(pl.anim))*.07*pl.rk-.02*pl.rk,pl.z)","P.position.set(pl.x,(pl.y||0)+Math.abs(Math.cos(pl.anim))*.07*pl.rk-.02*pl.rk,pl.z)")
 R("halo.position.set(pl.x,.5,pl.z)","halo.position.set(pl.x,.5+(pl.y||0),pl.z)")
-R("k=T.n++;O2.position.set(c.x,0,c.z);O2.rotation.set(0,-c.h,ln);","k=T.n++;let pt=0,rl=0;if(ds<220){const q=T.L*.36,sx=Math.sin(c.h)*q,sz=-Math.cos(c.h)*q;const e=(c.mode==='ai'||c===pl.car)&&c.y>.03?edges[c===pl.car?(nearEdge(c.x,c.z,20,c.y)||{}).e:c.e]:null;let er=0;if(e&&(e.y0||e.y1)){const A=nodes[e.a],B=nodes[e.b];er=(e.y1-e.y0)/e.L*(((B.x-A.x)*sx+(B.z-A.z)*sz)>0?1:-1)*2*q}pt=Math.atan2(HY(c.x+sx,c.z+sz)-HY(c.x-sx,c.z-sz)+er,2*q);rl=Math.atan2(HY(c.x-sz*.4,c.z+sx*.4)-HY(c.x+sz*.4,c.z-sx*.4),q*.8)}if(c===pl.car&&!T.moto){pt+=c.sq||0;rl-=c.ro||0}O2.position.set(c.x,c.y||0,c.z);O2.rotation.set(pt,-c.h,ln+rl,'YXZ');")
+R("k=T.n++;O2.position.set(c.x,0,c.z);O2.rotation.set(0,-c.h,ln);","k=T.n++;let pt=0,rl=0;if(ds<220){const q=T.L*.36,sx=Math.sin(c.h)*q,sz=-Math.cos(c.h)*q;const e=(c.mode==='ai'||c===pl.car)&&c.y>.03?edges[c===pl.car?(nearEdge(c.x,c.z,20,c.y)||{}).e:c.e]:null;let er=0;if(e&&(e.y0||e.y1)){const A=nodes[e.a],B=nodes[e.b];er=(e.y1-e.y0)/e.L*(((B.x-A.x)*sx+(B.z-A.z)*sz)>0?1:-1)*2*q}pt=Math.atan2(HY(c.x+sx,c.z+sz)-HY(c.x-sx,c.z-sz)+er,2*q);rl=Math.atan2(HY(c.x-sz*.4,c.z+sx*.4)-HY(c.x+sz*.4,c.z-sx*.4),q*.8)}if(c===pl.car&&!T.moto){pt+=c.sq||0;rl-=c.ro||0}O2.position.set(c.x,(c.y||0)+HY(c.x,c.z),c.z);O2.rotation.set(pt,-c.h,ln+rl,'YXZ');")
 R("  for(const t of CT){t.m.forEach((q,i)=>","  O2.rotation.order='XYZ';for(const t of CT){t.m.forEach((q,i)=>")
 R("updWorld(dt,act?SPEEDM:1,t,rdt,act);","{const fd=dt*(act?SPEEDM:1);if(act){if(pl.car)tracks(pl.car,pl.car.on,fd);else TRK.last=null;updSlide(rdt)}updRB(Math.min(.12,fd));updFx(Math.min(.1,fd))}updWorld(dt,act?SPEEDM:1,t,rdt,act);")
 R("tgt.L.position.y=3.4+k*.5}","tgt.L.position.y=3.4+k*.5+HY(tgt.position.x,tgt.position.z)}")
