@@ -178,12 +178,12 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- renderer ---------- */
 const COARSE=matchMedia('(pointer:coarse)').matches;
 /* quality: 2 = full (planar wet reflections, long view) · 1 = phones · 0 = economy (no post-processing) */
-let Q=COARSE?1:2;{const q=QS.get('q');if(q!=null)Q=clamp(+q||0,0,2);else try{if(localStorage.getItem('ky-gfx')==='lo')Q=0;else{const s=localStorage.getItem('ky-q');if(s!=null)Q=clamp(+s,0,2)}}catch(e){}}
+let Q=COARSE?1:2,QSET=false;{const q=QS.get('q');if(q!=null)Q=clamp(+q||0,0,2);else try{if(localStorage.getItem('ky-gfx')==='lo')Q=0;else{const s=localStorage.getItem('ky-q');if(s!=null){Q=clamp(+s,0,2);QSET=true}}}catch(e){}}
 const QFIX=QS.has('q');
 {const ss=THREE.Color.prototype.setStyle;THREE.Color.prototype.setStyle=function(s){ss.call(this,s);return this.convertSRGBToLinear()}}
 const CTex=c=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
 const R=new THREE.WebGLRenderer({antialias:Q===0,powerPreference:'high-performance'});
-/* a real graphics card gets full resolution; built-in graphics start lower */const BIGGPU=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return /NVIDIA|GeForce|RTX|GTX|Radeon (RX|Pro)|Apple M|Arc/i.test(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'')}catch(e){return false}})();const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?(BIGGPU?1.5:1):1);let dprK=1;
+/* a real graphics card gets full resolution; built-in graphics start lower */const BIGGPU=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return /NVIDIA|GeForce|RTX|GTX|Radeon (RX|Pro)|Apple M|Arc/i.test(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'')}catch(e){return false}})();if(!BIGGPU&&!COARSE&&Q===2&&!QS.has('q')&&!QSET)Q=1;const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?(BIGGPU?1.5:1):1);let dprK=1;
 R.setPixelRatio(DPR0());$('#stage').appendChild(R.domElement);R.shadowMap.enabled=Q>0;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.outputEncoding=THREE.sRGBEncoding;R.info.autoReset=false;
 const ANI=Math.min(COARSE?4:8,R.capabilities.getMaxAnisotropy());
@@ -541,7 +541,7 @@ function dropTile(t){TILES.delete(t.k);const i=bq.indexOf(t);if(i>=0)bq.splice(i
   for(const ei of t.e){const e=edges[ei];for(const n of[e.a,e.b]){const N=nodes[n];if(!N)continue;const k=N.e.indexOf(ei);if(k>=0)N.e.splice(k,1);if(!N.e.length){nodeIdx.delete(N.k);nodes[n]=null;freeN.push(n)}}edges[ei]=null}
   gdel(roadGrid,RG,t,v=>edges[v]);for(const ei of t.e)freeE.push(ei);gdel(colGrid,CG,t,w=>w[5]!==t.id);gdel(polyGrid,CG,t,P=>P.t!==t.id);gdel(LG,60,t,l=>l[5]!==t.id);gdel(BG,40,t,b=>b.t!==t.id);for(const s of NEAR)s.T.delete(t.id);
   for(const c of cars)if((c.mode==='ai')&&!edges[c.e])c.mode='gone';if(peds)for(const p of peds)if(!edges[p.e]){p.tr=null;pedPlace(p,pl.x+(rnd()-.5)*200,pl.z+(rnd()-.5)*200)}cellAt=nearAt=null;NE_.at=null;SGN.L=null;if(MS_&&!edges[MS_.e])MS_=null}
-function clearWorld(){GEN++;bq=[];bgen=null;CUR=null;inFl=0;for(const t of[...TILES.values()])dropTile(t);TILES.clear();edges=[];nodes=[];freeE.length=freeN.length=0;for(const m of[roadGrid,colGrid,polyGrid,LG,BG,nodeIdx])m.clear();cellQ=[];HOK=false;farAt=null;NAV=null;MS_=null;for(const c of cars){c.mode='gone';c.e=-1}if(peds)for(const p of peds)p.e=-1}
+function clearWorld(){GEN++;bq=[];bgen=null;CUR=null;inFl=0;for(const t of[...TILES.values()])dropTile(t);TILES.clear();edges=[];nodes=[];freeE.length=freeN.length=0;for(const m of[roadGrid,colGrid,polyGrid,LG,BG,nodeIdx])m.clear();for(const s of NEAR)s.T.clear();nearAt=null;cellQ=[];HOK=false;farAt=null;NAV=null;MS_=null;for(const c of cars){c.mode='gone';c.e=-1}if(peds)for(const p of peds)p.e=-1}
 /* move the whole game to another place in the country (national metres) */
 async function travel(nx,nz,prog){clearWorld();const g=GEN;OGX=Math.floor(nx/TL)*TL;OGZ=Math.floor(nz/TL)*TL;const x=nx-OGX,z=nz-OGZ;heightWin(x,z,true);pl.x=x;pl.z=z;pl.y=0;camX=x;camZ=z;
   const cx=Math.floor(nx/TL)+IL.x0,cz=Math.floor(nz/TL)+IL.y0,need=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const q={X:(cx+i-IL.x0)*TL-OGX,Z:(cz+j-IL.y0)*TL-OGZ},d=tdist(q,x,z);if(d<Math.min(650,VIEW()+60)){const t=wantTile(cx+i,cz+j,d);if(t)need.push(t)}}pump();
@@ -624,7 +624,7 @@ const blankT0=stone=>stone?[0,6,2]:[0,0,4];
 function dropCell(c){S.remove(c.g);c.g.children.forEach(o=>o.geometry.dispose());c.g=null;c.m=null}
 let cellQ=[],cellAt=null;
 /* called every frame: build at most a couple of cells, nearest first; hide small details far away */
-function streamCells(x,z,budget){const V=VIEW();if(!cellAt||Math.hypot(cellAt[0]-x,cellAt[1]-z)>22){cellAt=[x,z];cellQ=[];for(const t of TILES.values())if(t.st==='ok'){const td=tdist(t,x,z);if(td>V+400){if(t.act){t.act=0;for(const c of t.cells)if(c.g)dropCell(c)}continue}t.act=1;for(const c of t.cells){const d=Math.hypot(c.x-x,c.z-z);c.d=d;if(d<V&&!c.g)cellQ.push(c);else if(c.g&&d>V+220)dropCell(c);if(c.g){const nr=d<(Q===2?300:210);if(c.m.t)c.m.t.visible=d<(Q===2?330:210);if(c.m.a)c.m.a.visible=nr;if(c.m.s)c.m.s.visible=d<330;c.g.visible=d<V+90}}}cellQ.sort((a,b)=>b.d-a.d)}
+function streamCells(x,z,budget){const V=VIEW();if(!cellAt||Math.hypot(cellAt[0]-x,cellAt[1]-z)>22){cellAt=[x,z];cellQ=[];for(const t of TILES.values())if(t.st==='ok'){const td=tdist(t,x,z);if(td>V+400){if(t.act){t.act=0;for(const c of t.cells)if(c.g)dropCell(c)}continue}t.act=1;for(const c of t.cells){const d=Math.hypot(c.x-x,c.z-z);c.d=d;if(d<V&&!c.g)cellQ.push(c);else if(c.g&&d>V+220)dropCell(c);if(c.g){const nr=d<(Q===2?300:210);if(c.m.t)c.m.t.visible=d<(Q===2?230:150);if(c.m.a)c.m.a.visible=nr;if(c.m.s)c.m.s.visible=d<330;c.g.visible=d<V+90}}}cellQ.sort((a,b)=>b.d-a.d)}
   const t0=performance.now();while(cellQ.length&&budget-->0){const c=cellQ.pop();if(!c.g)buildCell(c);if(performance.now()-t0>9&&budget<900)break}}
 /* ---------- spatial queries ---------- */
 function nearEdge(x,z,maxR=80,yy){let best=null,bd=1e9;const cx=Math.floor(x/RG),cz=Math.floor(z/RG),rr=Math.ceil(maxR/RG);
@@ -742,14 +742,14 @@ function motoGeo(t){const cv=(pts,w)=>{const s=new THREE.Shape();pts.forEach((p,
   const H=HUM;const at=(g,x,y,z,rx,rz=0)=>g.clone().rotateX(rx).rotateZ(rz).translate(x,y,z);const sit=.84;
   t.gR=mergeC([[H.torso.clone().translate(0,-.95,0).rotateX(-.12).translate(0,sit+.02,.22),'#ffffff'],[new THREE.SphereGeometry(.15,14,10).scale(1,1.05,1.12).translate(0,sit+.74,.12),'#e9eaec'],[boxAt(.2,.11,.05,0,sit+.73,-.03),'#15181b'],[H.arm,'#c98e66',1],].filter(a=>a.length<3).concat([1,-1].flatMap(s=>[[at(H.arm,s*.2,sit+.5,.17,1.02,s*.1),'#ffffff'],[at(H.thigh,s*.1,sit+.04,.2,1.42,s*.1),'#23262b'],[at(H.shin,s*.15,sit+.03,-.22,-.12),'#23262b']])))}
 /* ---------- people: real proportions, 1.78 m ---------- */
-const HUM=(()=>{const lat=(P,s=12)=>{const g=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),s);return g};
-  const torso=mergeG([lat([[0,.95],[.165,.95],[.158,1.05],[.16,1.18],[.18,1.32],[.178,1.41],[.13,1.485],[.062,1.52]],14).scale(1.06,1,.68),new THREE.SphereGeometry(.066,9,7).translate(.19,1.415,0),new THREE.SphereGeometry(.066,9,7).translate(-.19,1.415,0),cylB([.198,1.42,0],[.225,1.22,0],.064,.056,9),cylB([-.198,1.42,0],[-.225,1.22,0],.064,.056,9)]);
-  const head=mergeG([new THREE.SphereGeometry(.105,16,12).scale(.92,1.2,1.02).translate(0,1.655,-.01),lat([[.052,1.48],[.05,1.58]],9),boxAt(.024,.04,.03,0,1.65,-.115),new THREE.SphereGeometry(.024,6,5).translate(.098,1.655,.005),new THREE.SphereGeometry(.024,6,5).translate(-.098,1.655,.005)]);
-  const hair=mergeG([new THREE.SphereGeometry(.113,14,8,0,PI*2,0,PI*.5).scale(.95,1.12,1.06).translate(0,1.675,.008),new THREE.SphereGeometry(.108,12,8,0,PI*2,PI*.3,PI*.4).scale(.95,1,.62).translate(0,1.655,.05)]);
-  const arm=mergeG([cylB([0,0,0],[0,-.28,.01],.05,.04,8),cylB([0,-.27,.01],[0,-.52,-.07],.041,.03,8),new THREE.SphereGeometry(.045,8,6).scale(.8,1.25,1).translate(0,-.57,-.085)]);
-  const thigh=cylB([0,.03,0],[0,-.42,0],.092,.062,9),shin=mergeG([new THREE.SphereGeometry(.062,8,6),cylB([0,0,0],[0,-.4,.01],.062,.044,9)]);
-  const shoe=mergeG([boxAt(.092,.06,.25,0,-.435,-.05),new THREE.SphereGeometry(.05,8,6).scale(.95,.9,1.3).translate(0,-.42,-.12),new THREE.SphereGeometry(.05,8,6).translate(0,-.41,.02)]);
-  const hips=lat([[0,.80],[.09,.81],[.15,.87],[.163,.94],[.158,.99]],12).scale(1.05,1,.70);return{hips,torso,head,hair,arm,thigh,shin,shoe}})();
+const HUMK=K=>{const SG_=(r,w,h,...a)=>new THREE.SphereGeometry(r,Math.max(5,Math.round(w*K)),Math.max(4,Math.round(h*K)),...a),CB_=(a,b,p,q,n=6)=>cylB(a,b,p,q,Math.max(5,Math.round(n*K)));const lat=(P,s=12)=>{const g=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),Math.max(7,Math.round(s*K)));return g};
+  const torso=mergeG([lat([[0,.95],[.165,.95],[.158,1.05],[.16,1.18],[.18,1.32],[.178,1.41],[.13,1.485],[.062,1.52]],14).scale(1.06,1,.68),SG_(.066,9,7).translate(.19,1.415,0),SG_(.066,9,7).translate(-.19,1.415,0),CB_([.198,1.42,0],[.225,1.22,0],.064,.056,9),CB_([-.198,1.42,0],[-.225,1.22,0],.064,.056,9)]);
+  const head=mergeG([SG_(.105,16,12).scale(.92,1.2,1.02).translate(0,1.655,-.01),lat([[.052,1.48],[.05,1.58]],9),boxAt(.024,.04,.03,0,1.65,-.115),SG_(.024,6,5).translate(.098,1.655,.005),SG_(.024,6,5).translate(-.098,1.655,.005)]);
+  const hair=mergeG([SG_(.113,14,8,0,PI*2,0,PI*.5).scale(.95,1.12,1.06).translate(0,1.675,.008),SG_(.108,12,8,0,PI*2,PI*.3,PI*.4).scale(.95,1,.62).translate(0,1.655,.05)]);
+  const arm=mergeG([CB_([0,0,0],[0,-.28,.01],.05,.04,8),CB_([0,-.27,.01],[0,-.52,-.07],.041,.03,8),SG_(.045,8,6).scale(.8,1.25,1).translate(0,-.57,-.085)]);
+  const thigh=CB_([0,.03,0],[0,-.42,0],.092,.062,9),shin=mergeG([SG_(.062,8,6),CB_([0,0,0],[0,-.4,.01],.062,.044,9)]);
+  const shoe=mergeG([boxAt(.092,.06,.25,0,-.435,-.05),SG_(.05,8,6).scale(.95,.9,1.3).translate(0,-.42,-.12),SG_(.05,8,6).translate(0,-.41,.02)]);
+  const hips=lat([[0,.80],[.09,.81],[.15,.87],[.163,.94],[.158,.99]],12).scale(1.05,1,.70);return{hips,torso,head,hair,arm,thigh,shin,shoe}};const HUM=HUMK(1),HUML=HUMK(.55);
 for(const t of CT){if(t.moto)motoGeo(t);else if(t.bus)busGeo(t);else carGeo(t);
   const n=Math.ceil(t.L/1.3);t.circ=[];for(let i=0;i<n;i++)t.circ.push(-t.L/2+t.W/2*.9+(t.L-t.W*.9)*(n>1?i/(n-1):.5));t.cr=t.W/2+.05}
 const NT=80,NP=150,cars=[];const TAIL_ON=new THREE.Color(5,.25,.12),TAIL_OFF=new THREE.Color(.28,.012,.008),TAIL_N=new THREE.Color(1.3,.06,.035);
@@ -925,9 +925,9 @@ function pedPos(p,dt){if(p.tr){const T=p.tr;T.k+=p.sp*dt/T.len;if(T.k<1){p.x=T.x
     if(opts.length){p.e=opts[(rnd()*opts.length)|0];const n=eMarg(p.e);if(n.a===node){p.dir=1;p.t=n.ma}else{p.dir=-1;p.t=n.L-n.mb}}else{p.dir=-p.dir;p.t=clamp(p.t,lo,hi)}
     pedXY(p);const L=Math.hypot(p.x-ox,p.z-oz);if(L>.6){p.tr={x0:ox,z0:oz,x1:p.x,z1:p.z,k:0,len:L,h:Math.atan2(p.x-ox,-(p.z-oz))};p.x=ox;p.z=oz;p.h=p.tr.h}return}
   pedXY(p)}
-function initPeds(){if(peds||!cars.length)return;let N=COARSE?120:210;if(Q===0)N=Math.round(N*.6);
+function initPeds(){if(peds||!cars.length)return;let N=COARSE?70:BIGGPU?170:110;if(Q===0)N=Math.round(N*.6);
   const mi=g=>{const m=new THREE.InstancedMesh(g,PBR({roughness:.8}),N);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=true;S.add(m);m.setColorAt(0,_c1);return m};
-  const H=HUM;PM_.cl=mi(H.torso);PM_.hp=mi(H.hips);PM_.sk=mi(H.head);PM_.hr=mi(H.hair);PM_.aL=mi(H.arm);PM_.aR=mi(H.arm);PM_.lL=mi(H.thigh);PM_.lR=mi(H.thigh);PM_.sL=mi(H.shin);PM_.sR=mi(H.shin);PM_.fL=mi(H.shoe);PM_.fR=mi(H.shoe);for(const k of['hr','aL','aR','fL','fR'])PM_[k].castShadow=false;
+  const H=HUML;PM_.cl=mi(H.torso);PM_.hp=mi(H.hips);PM_.sk=mi(H.head);PM_.hr=mi(H.hair);PM_.aL=mi(H.arm);PM_.aR=mi(H.arm);PM_.lL=mi(H.thigh);PM_.lR=mi(H.thigh);PM_.sL=mi(H.shin);PM_.sR=mi(H.shin);PM_.fL=mi(H.shoe);PM_.fR=mi(H.shoe);for(const k of['hr','aL','aR','fL','fR'])PM_[k].castShadow=false;
   peds=[];for(let i=0;i<N;i++){const p={sp:1.05+rnd()*.6,ph:rnd()*7,fly:0,y:0,s:.92+rnd()*.13,w:.92+rnd()*.22};const a=rnd()*PI*2,r=12+Math.sqrt(rnd())*150;if(!pedPlace(p,pl.x+Math.cos(a)*r,pl.z+Math.sin(a)*r))pedPlace(p,pl.x+300,pl.z);
     const sk=pick(SKIN);const K=h=>new THREE.Color(h),sl=rnd()<.3,sh=pick(SHIRT),pt=K(pick(PANTS)),so=K(pick(['#f0f0ee','#1b1b1d','#6b4a32','#b9bcc0']));p.c={cl:K(sh),hp:pt,sk:K(sk),hr:K(pick(['#1b1410','#3b2618','#5a3d24','#b08a4a','#111111','#8a8a8a'])),lL:pt,lR:pt,sL:rnd()<.2?K(sk):pt,fL:so,fR:so};p.c.sR=p.c.sL;p.c.aL=p.c.aR=K(sl?sh:sk);peds.push(p)}}
 const _M=new THREE.Matrix4(),_L=new THREE.Matrix4(),_LM=new THREE.Matrix4(),_K=new THREE.Matrix4();
@@ -1016,7 +1016,7 @@ function mirror(){const HP=HY(pl.x,pl.z)+(pl.y||0);U.uPl.value.w=HP;const on=Q==
   C.updateMatrixWorld();C.getWorldDirection(_v1);_v3.set(0,1,0).applyQuaternion(C.quaternion);VC_.position.set(C.position.x,2*HP-C.position.y,C.position.z);VC_.up.set(_v3.x,-_v3.y,_v3.z);_v2.copy(C.position).add(_v1);VC_.lookAt(_v2.x,2*HP-_v2.y,_v2.z);VC_.near=C.near;VC_.far=C.far;VC_.far=230;VC_.fov=C.fov;VC_.aspect=C.aspect;VC_.updateProjectionMatrix();VC_.updateMatrixWorld();VC_.matrixWorldInverse.copy(VC_.matrixWorld).invert();
   U.uRM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(VC_.projectionMatrix).multiply(VC_.matrixWorldInverse);
   U.uRf.value=null;U.uRk.value=0;const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;R.setRenderTarget(MR);R.render(S,VC_);R.setRenderTarget(null);R.shadowMap.autoUpdate=au;U.uRf.value=MR.texture;U.uRk.value=1}
-function render(){R.info.reset();if(POST){R.toneMapping=THREE.NoToneMapping;mkRT();mirror();R.setRenderTarget(RT);R.render(S,C);
+let shN=0;function render(){R.info.reset();if(!BIGGPU&&R.shadowMap.enabled){/* built-in graphics: refresh the shadows on every second frame */R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=(shN++&1)===0||!!window.KY_HOLD}if(POST){R.toneMapping=THREE.NoToneMapping;mkRT();mirror();R.setRenderTarget(RT);R.render(S,C);
     const w=BL[0].width,h=BL[0].height;BE_.uniforms.t.value=RT.texture;BE_.uniforms.px.value.set(1/RT.width,1/RT.height);fsq(BE_,BL[0]);
     const bl=(a,b,W,H)=>{BB_.uniforms.t.value=a.texture;BB_.uniforms.d.value.set(1/W,0);fsq(BB_,b);BB_.uniforms.t.value=b.texture;BB_.uniforms.d.value.set(0,1/H);fsq(BB_,a)};bl(BL[0],BL[1],w,h);
     BE_.uniforms.t.value=BL[0].texture;PQ.material=BB_;BB_.uniforms.t.value=BL[0].texture;BB_.uniforms.d.value.set(1/w,0);R.setRenderTarget(BL[2]);R.render(PS,PC);const W=BL[2].width,H=BL[2].height;bl(BL[2],BL[3],W,H);bl(BL[2],BL[3],W/2,H/2);

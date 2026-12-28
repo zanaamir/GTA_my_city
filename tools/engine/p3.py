@@ -155,9 +155,21 @@ R("O2.position.set(c.x+Math.sin(c.h)*f,.03,c.z-Math.cos(c.h)*f);O2.rotation.set(
 R("U.uHp.value.set(c.x+fx*c.T.L*.5,.95,","U.uHp.value.set(c.x+fx*c.T.L*.5,.95+(c.y||0)+HY(c.x,c.z),")
 R("O2.position.set(l[0],0,l[1]);","O2.position.set(l[0],HY(l[0],l[1]),l[1]);")
 R("O2.position.set(p.x,p.y+bob,p.z)","O2.position.set(p.x,p.y+bob+HY(p.x,p.z),p.z)")
-R("const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?1.5:1.1);","/* a real graphics card gets full resolution; built-in graphics start lower */const BIGGPU=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return /NVIDIA|GeForce|RTX|GTX|Radeon (RX|Pro)|Apple M|Arc/i.test(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'')}catch(e){return false}})();const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?(BIGGPU?1.5:1):1);")
+R("const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?1.5:1.1);","/* a real graphics card gets full resolution; built-in graphics start lower */const BIGGPU=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return /NVIDIA|GeForce|RTX|GTX|Radeon (RX|Pro)|Apple M|Arc/i.test(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'')}catch(e){return false}})();if(!BIGGPU&&!COARSE&&Q===2&&!QS.has('q')&&!QSET)Q=1;const DPR0=()=>Math.min(devicePixelRatio,Q===0?1:COARSE?1.35:Q===2?(BIGGPU?1.5:1):1);")
 R("RT.samples=COARSE?2:4;","RT.samples=BIGGPU?4:2;")
 R("if(aqT<3)return;const f=aqN/aqT;aqT=aqN=0;if(f<33){if(++aqBad<2)return;aqBad=0;if(dprK>.72)","if(aqT<2)return;const f=aqN/aqT;aqT=aqN=0;if(f<36){if(++aqBad<2)return;aqBad=0;if(f<25&&Q===2){setQ(1)}else if(dprK>.72)")
+i=s.index("const HUM=(()=>{");j=s.index("thigh,shin,shoe}})();",i)+len("thigh,shin,shoe}})();")
+h=s[i:j].replace("new THREE.SphereGeometry(","SG_(").replace("cylB(","CB_(").replace("const HUM=(()=>{const lat=(P,s=12)=>{const g=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),s);","const HUMK=K=>{const SG_=(r,w,h,...a)=>new THREE.SphereGeometry(r,Math.max(5,Math.round(w*K)),Math.max(4,Math.round(h*K)),...a),CB_=(a,b,p,q,n=6)=>cylB(a,b,p,q,Math.max(5,Math.round(n*K)));const lat=(P,s=12)=>{const g=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),Math.max(7,Math.round(s*K)));")
+assert h.endswith("}})();");h=h[:-5]+"};const HUM=HUMK(1),HUML=HUMK(.55);"
+s=s[:i]+h.replace("shoe}}};","shoe}};")+s[j:]
+R("const H=HUM;PM_.cl","const H=HUML;PM_.cl")
+R("let N=COARSE?120:210;","let N=COARSE?70:BIGGPU?170:110;")
+R("c.m.t.visible=d<(Q===2?330:210)","c.m.t.visible=d<(Q===2?230:150)")
+R("m.castShadow=true;S.add(m);m.setColorAt(0,_c1)","m.castShadow=true;S.add(m);m.setColorAt(0,_c1)")
+R("fsq(PM,null)}else{","fsq(PM,null)}else{")
+R("function render(){R.info.reset();","let shN=0;function render(){R.info.reset();if(!BIGGPU&&R.shadowMap.enabled){/* built-in graphics: refresh the shadows on every second frame */R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=(shN++&1)===0||!!window.KY_HOLD}")
+R("let Q=COARSE?1:2;","let Q=COARSE?1:2,QSET=false;")
+R("if(s!=null)Q=clamp(+s,0,2)","if(s!=null){Q=clamp(+s,0,2);QSET=true}")
 # ---------- people ----------
 R("function pedPlace(p,x,z){for(let k=0;k<6;k++){const ne=nearEdge(x+(rnd()-.5)*30,z+(rnd()-.5)*30,90);if(!ne)continue;","function pedPlace(p,x,z){p.e=null;p.tr=null;for(let k=0;k<5;k++){const ne=nearEdge(x+(rnd()-.5)*30,z+(rnd()-.5)*30,90);if(!ne)continue;{const q=edges[ne.e];if(!q.r.ur||q.y0||q.y1||q.kc===0||q.kc===9)continue}")
 R("return true}return false}\nfunction eMarg","return true}p.e=null;return false}\nfunction eMarg")
