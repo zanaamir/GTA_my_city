@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17131c">
+<title>טורבו יונה</title>
+<meta name="description" content="מרוץ קרבי במבט עילי ברחובות כפר יונה">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,500;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff6e8;--dark:#17131c;--hot:#ff5a1c;--amb:#ffae2a;--sky:#35c4ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1c1a;font-family:Rubik,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;overscroll-behavior:none;position:fixed;inset:0}
+#stage{position:fixed;inset:0;touch-action:none}#stage canvas{display:block}
+button{font:800 18px Rubik,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.st{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 12px rgba(0,0,0,.45)}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}.run #hud{display:block}
+#pos{position:absolute;top:calc(6px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));direction:ltr;line-height:1}#pos b{font:italic 900 74px/1 Rubik}#pos span{font:italic 900 30px/1 Rubik;opacity:.85}
+#info{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;line-height:1}#info small{display:block;font:700 15px/1.2 Rubik;opacity:.9}#info b{font:900 32px/1 Rubik}.m-king #info b,.m-race #info b{direction:ltr;unicode-bidi:isolate}
+#mini{position:absolute;top:calc(60px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));width:74px;height:166px;opacity:.9}
+#tbl{position:absolute;top:calc(88px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));font:800 16px/1.45 Rubik}#tbl div{display:flex;align-items:center;gap:6px;opacity:.85}#tbl i{width:11px;height:11px;border-radius:50%}#tbl b{margin-inline-start:auto;padding-inline-start:10px;font-variant-numeric:tabular-nums}#tbl .me{color:var(--amb);opacity:1}
+#pz{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));width:44px;height:44px;border-radius:12px;background:rgba(23,19,28,.5);padding:0;font-size:0}#pz:before{content:'';display:block;width:14px;height:18px;margin:auto;border:solid #fff;border-width:0 5px}
+.menu #pz{display:none}
+.slot{position:relative;display:grid;place-items:center;border-radius:50%;background:rgba(23,19,28,.42);border:3px solid rgba(255,255,255,.35);color:#fff}.slot span{width:56%;height:56%}.slot svg{width:100%;height:100%;display:block}.slot.has{border-color:#fff}.slot.has.w{background:var(--hot);box-shadow:0 0 0 4px rgba(255,90,28,.3)}.slot.has.b{background:#128fd0;box-shadow:0 0 0 4px rgba(53,196,255,.3)}.slot.has span{animation:pop .25s}@keyframes pop{0%{transform:scale(1.9)}}
+.slot em{position:absolute;bottom:-25px;font:800 14px Rubik;white-space:nowrap}
+#slots{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));right:28px;display:flex;gap:18px;direction:ltr}#slots .slot{width:78px;height:78px;pointer-events:auto}
+#s2{display:none;position:absolute;bottom:34px;right:26px;gap:16px;direction:ltr}#s2 .slot{width:78px;height:78px}.two #s2{display:flex}.two #slots{left:26px;right:auto}
+#joy{display:none;position:fixed;z-index:3;width:132px;height:132px;left:calc(26px + env(safe-area-inset-left));top:calc(100% - 176px - env(safe-area-inset-bottom));border-radius:50%;border:3px solid rgba(255,255,255,.38);background:rgba(23,19,28,.2);pointer-events:none;opacity:.6}#joy.act{opacity:.95}#knob{position:absolute;inset:36px;border-radius:50%;background:rgba(255,246,232,.85)}
+@media(pointer:coarse){.run #joy{display:block}#slots{right:calc(18px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));gap:14px;align-items:flex-end}#slots .slot{width:92px;height:92px}#slots .slot.b{margin-bottom:58px}#slots .slot em{display:none}#pos b{font-size:58px}#pos span{font-size:24px}#two,.kb{display:none!important}}
+@media(max-height:480px){#mini{width:54px;height:120px;top:62px}#pos b{font-size:52px}}
+#toast{position:fixed;z-index:7;top:27%;left:0;right:0;text-align:center;font:italic 900 min(13vh,clamp(44px,9vw,92px))/1 Rubik;pointer-events:none;opacity:0;color:#fff;-webkit-text-stroke:3px #17131c;paint-order:stroke fill}#toast.go{animation:tst 1s both}@keyframes tst{0%{opacity:0;transform:scale(1.9)}14%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(.94)}}
+#mds{position:fixed;z-index:6;top:calc(78px + env(safe-area-inset-top));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}.md{font:900 21px/1.15 Rubik;animation:mdi 1.9s both;-webkit-text-stroke:2px #17131c;paint-order:stroke fill;color:#fff}.md i{color:var(--amb);font-style:normal;margin-inline-start:8px;direction:ltr;unicode-bidi:isolate}@keyframes mdi{0%{opacity:0;transform:translateY(16px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.ov{position:fixed;inset:0;z-index:10;display:none;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));overflow:auto}.ov.on{display:flex}
+#menu{align-items:center;background:linear-gradient(270deg,rgba(23,19,28,.93) 0,rgba(23,19,28,.8) 390px,rgba(23,19,28,0) 720px)}.box{width:100%;max-width:400px;margin:auto 0}
+h1{margin:0;font:italic 900 clamp(62px,15vw,88px)/.88 Rubik;color:var(--amb);letter-spacing:-.02em}h1 span{display:block;color:var(--ink)}
+.sub{font:700 17px/1.35 Rubik;margin:10px 0 16px}
+#modes{display:grid;grid-template-columns:1fr 1.25fr 1.35fr;gap:6px}#modes button{background:rgba(255,246,232,.12);border-radius:12px;padding:12px 4px;font-size:17px;white-space:nowrap}#modes .on{background:var(--ink);color:var(--dark)}
+#mdesc{font:600 15.5px/1.3 Rubik;margin:8px 2px 10px;min-height:20px;opacity:.92}
+.car{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;direction:ltr}.car button{height:64px;border-radius:12px;background:rgba(255,246,232,.12);font-size:26px;padding:0}#cimg{width:100%;display:block;height:auto;aspect-ratio:1.7}
+.ci{text-align:center;margin-top:-10px}#cname{font:900 25px/1.1 Rubik}#cdesc{font:600 15px/1.3 Rubik;opacity:.9}
+#stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font:700 14px Rubik;margin:10px 0 14px}#stats i{display:block;height:7px;border-radius:4px;background:rgba(255,246,232,.18);margin-top:4px;overflow:hidden}#stats u{display:block;height:100%;background:var(--amb)}
+.cta{display:block;width:100%;background:var(--hot);color:#fff;border-radius:14px;padding:15px;font:900 27px/1 Rubik}.cta:hover{background:#ff6f38}.cta:disabled{background:#56505c;cursor:default}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}.alt{background:rgba(255,246,232,.13);border-radius:12px;padding:12px;font-size:16.5px;color:var(--ink);text-align:center;text-decoration:none;font-weight:800}.alt:hover{background:rgba(255,246,232,.22)}
+.foot{display:flex;justify-content:space-between;font:600 14.5px Rubik;margin-top:12px;opacity:.9}.kb{font:600 14.5px/1.5 Rubik;margin-top:10px;opacity:.9}
+@media(max-width:620px){#menu{background:linear-gradient(0deg,rgba(23,19,28,.96) 0,rgba(23,19,28,.86) 66%,rgba(23,19,28,.15) 100%);align-items:flex-end}.box{max-width:none;margin:auto 0 0}.sub{margin:8px 0 12px}#cimg{max-height:24vh;object-fit:contain}}
+@media(max-height:560px) and (min-width:621px){h1{font-size:44px}h1 span{display:inline}.sub{margin:4px 0 8px;font-size:15px}.box{max-width:420px}#cimg{max-height:84px;object-fit:contain}#stats{display:none}.ci{margin-bottom:8px}#cdesc{font-size:14px}.cta{padding:11px;font-size:22px}.ci{margin-top:-4px}}
+.mid{align-items:center;justify-content:center;background:rgba(23,19,28,.62)}.mid .box{background:#211a27;border-radius:20px;padding:22px;margin:auto}.mid h2{margin:0 0 12px;font:italic 900 46px/1 Rubik;color:var(--amb)}
+#rl div{display:grid;grid-template-columns:26px 16px 1fr auto;align-items:center;gap:8px;font:800 18px/1.75 Rubik}#rl i{width:13px;height:13px;border-radius:50%}#rl em{font-style:normal;opacity:.7}#rl .me{color:var(--amb)}
+#rm{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}#rm span{background:rgba(255,174,42,.16);color:var(--amb);border-radius:9px;padding:5px 10px;font:800 15px Rubik}#rp{font:900 24px Rubik;direction:ltr;text-align:right}#ru{font:800 17px Rubik;color:#6fe08a;margin-bottom:12px}
+#load{position:fixed;inset:0;z-index:20;background:#17131c;display:grid;place-content:center;text-align:center;gap:16px}#load h1{font-size:72px}#load .b{width:min(300px,76vw);height:9px;border-radius:5px;background:#3a3142;overflow:hidden;margin:auto}#lbar{height:100%;width:4%;background:var(--hot);transition:width .25s}#lmsg{font:700 18px Rubik}
+</style>
+</head>
+<body class="menu">
+<div id="stage"></div>
+<div id="hud" class="st"><div id="pos"></div><div id="info"></div><canvas id="mini" width="222" height="498"></canvas><div id="tbl"></div>
+<div id="slots"><div class="slot w" id="wb"><span id="w"></span><em>ירי</em></div><div class="slot b" id="bb"><span id="b"></span><em>טורבו</em></div></div>
+<div id="s2"><div class="slot w"><span id="w2"></span><em>Enter</em></div><div class="slot b"><span id="b2"></span><em>Shift</em></div></div></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="pz" aria-label="הפסקה"></button>
+<div id="toast"></div><div id="mds"></div>
+<div class="ov" id="menu"><div class="box"><h1>טורבו <span>יונה</span></h1><div class="sub">מרוץ קרבי ברחובות כפר יונה. בלי ברקס.</div>
+<div id="modes"></div><div id="mdesc"></div>
+<div class="car"><button id="cprev" aria-label="המכונית הקודמת">‹</button><img id="cimg" alt=""><button id="cnext" aria-label="המכונית הבאה">›</button></div>
+<div class="ci"><div id="cname"></div><div id="cdesc"></div></div><div id="stats"></div>
+<button class="cta" id="go">לזירה</button><div class="row"><button class="alt" id="two">2 שחקנים במקלדת</button><a class="alt" href="drive/">נסיעה חופשית בישראל</a></div>
+<div class="kb">חצים לכיוון, רווח לירי, Shift לטורבו. אפשר גם עכבר לחוץ או שלט.<br>שני שחקנים: WASD עם F ו־G, מול חצים עם Enter ו־Shift ימני.</div>
+<div class="foot"><span>הנקודות שלי: <b id="wal">0</b></span><span>מפה: © OpenStreetMap</span></div></div></div>
+<div class="ov mid" id="pause"><div class="box"><h2>הפסקה</h2><button class="cta" id="res">להמשיך</button><div class="row"><button class="alt" id="rst">מהתחלה</button><button class="alt" id="snd"></button></div><div class="row"><button class="alt" id="pmenu">לתפריט</button></div></div></div>
+<div class="ov mid" id="end"><div class="box"><h2 id="rt"></h2><div id="rl"></div><div id="rm"></div><div id="rp"></div><div id="ru"></div><button class="cta" id="again">עוד סיבוב</button><div class="row"><button class="alt" id="emenu">לתפריט</button></div></div></div>
+<div id="load"><h1>טורבו<span>יונה</span></h1><div class="b"><div id="lbar"></div></div><div id="lmsg">טוען</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+if(!window.THREE){$('#lmsg').textContent='צריך חיבור לאינטרנט כדי לטעון את המשחק'}else{
+const QS=new URLSearchParams(location.search),COARSE=matchMedia('(pointer:coarse)').matches;
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+const BIGGPU=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return /NVIDIA|GeForce|RTX|GTX|Radeon (RX|Pro)|Apple M|Arc/i.test(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'')}catch(e){return false}})();
+const Q=QS.has('q')?clamp(+QS.get('q'),0,2):BIGGPU&&!COARSE?2:1;
+R.outputEncoding=THREE.LinearEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;$('#stage').appendChild(R.domElement);
+const ANI=Math.min(COARSE?4:8,R.capabilities.getMaxAnisotropy()),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,4,420);
+/*CODE*/
+}
+</script>
+</body>
+</html>
